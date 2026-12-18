@@ -22,7 +22,11 @@ function formatTimecode(progress: number): string {
  * O playhead percorre as 3 faixas (Videomaker, Editor, Fotógrafo), atualizando o timecode ao vivo
  * e cortando a tela do monitor entre as 3 fotos reais de ação do Ivo.
  */
-export function ScrollStorySection() {
+interface ScrollStorySectionProps {
+  onScrollTo?: (targetY: number) => void;
+}
+
+export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -57,13 +61,15 @@ export function ScrollStorySection() {
   }, []);
 
   const jumpToClip = (index: number) => {
-    setActiveIndex(index);
-    setProgress((index + 0.15) / 3);
-    if (triggerRef.current) {
+    const targetProgress = (index + 0.18) / 3;
+    if (triggerRef.current && onScrollTo) {
       const targetScroll =
         triggerRef.current.start +
-        (triggerRef.current.end - triggerRef.current.start) * ((index + 0.15) / 3);
-      window.scrollTo({ top: targetScroll, behavior: 'smooth' });
+        (triggerRef.current.end - triggerRef.current.start) * targetProgress;
+      onScrollTo(targetScroll);
+    } else {
+      setActiveIndex(index);
+      setProgress(targetProgress);
     }
   };
 

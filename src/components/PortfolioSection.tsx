@@ -50,7 +50,7 @@ export function PortfolioSection({ onSelectItem }: PortfolioSectionProps) {
     <section id="portfolio" className="rw-portfolio">
       <div className="wrap">
         <div className="rw-portfolio-head">
-          <h2>Arquivo completo.</h2>
+          <h2>Arquivo completo</h2>
 
           <div
             ref={containerRef}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -17,15 +17,17 @@ gsap.registerPlugin(ScrollTrigger);
 export function App() {
   const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
   const [introReplayKey, setIntroReplayKey] = useState(0);
+  const lenisRef = useRef<Lenis | null>(null);
 
   // Single-clock Lenis smooth scroll synced to GSAP ticker (disabled under reduced motion)
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.1,
       smoothWheel: true,
     });
+    lenisRef.current = lenis;
 
     lenis.on('scroll', ScrollTrigger.update);
 
@@ -39,7 +41,16 @@ export function App() {
     return () => {
       gsap.ticker.remove(onTick);
       lenis.destroy();
+      lenisRef.current = null;
     };
+  }, []);
+
+  const scrollToPosition = useCallback((targetY: number) => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(targetY, { duration: 0.75 });
+    } else {
+      window.scrollTo({ top: targetY, behavior: 'auto' });
+    }
   }, []);
 
   return (
@@ -47,7 +58,7 @@ export function App() {
       <IntroCurtain replayKey={introReplayKey} />
       <main>
         <HeroDepth onReplayIntro={() => setIntroReplayKey((k) => k + 1)} />
-        <ScrollStorySection />
+        <ScrollStorySection onScrollTo={scrollToPosition} />
         <AboutSection />
         <ReelStripSection onSelectItem={setSelectedItem} />
         <PortfolioSection onSelectItem={setSelectedItem} />

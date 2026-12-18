@@ -46,7 +46,7 @@ export function ReelStripSection({ onSelectItem }: ReelStripSectionProps) {
   return (
     <section id="reel" ref={sectionRef} className="rw-strip-section">
       <div className="wrap rw-strip-head">
-        <h2>Frames reais do @ivodomkt.</h2>
+        <h2>Frames reais do @ivodomkt</h2>
         <p>Role para percorrer os projetos ou clique em qualquer frame para assistir ao Reel.</p>
       </div>
 

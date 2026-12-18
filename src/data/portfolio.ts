@@ -75,7 +75,7 @@ export const SERVICES: ServiceItem[] = [
 ];
 
 export const ABOUT_IVO: AboutProfile = {
-  headline: 'Publicitário, baiano e obcecado por cada frame.',
+  headline: 'Publicitário, baiano e obcecado por cada frame',
   paragraphs: [
     'Ivo Ventura (@ivodomkt) atua há 4 anos no mercado audiovisual em Salvador, BA. Unindo formação em Publicidade e Propaganda com domínio técnico de captação e pós-produção, entrega projetos que combinam estética de cinema com performance real.',
     'Do ritmo intenso de festas e eventos corporativos à direção e finalização de campanhas para marcas como DASI e Garagem SSA, cada projeto é conduzido com pontualidade, direção clara e acabamento impecável.',

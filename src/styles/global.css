@@ -533,13 +533,12 @@ body {
   height: 7px;
   border-radius: 50%;
   background-color: #ef4444;
-  box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
 }
 
 /* Plano 1: Nome monumental atrás dos ombros/cabeça do Ivo */
 .poster-back-type {
   position: absolute;
-  top: 34%;
+  top: 26%;
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 6;
@@ -556,35 +555,35 @@ body {
   font-weight: 800;
   line-height: 0.88;
   letter-spacing: -0.05em;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(255, 255, 255, 0.94);
   white-space: nowrap;
 }
 
-/* Plano 3: Frames fotográficos nas laterais (face-safe) */
+/* Plano 3: Frames fotográficos nas laterais inferiores (atrás do título e do Ivo) */
 .poster-wings {
   position: absolute;
   inset: 0;
-  z-index: 8;
+  z-index: 4;
   pointer-events: none;
 }
 
 .poster-wing-card {
   position: absolute;
-  top: 44%;
+  top: 46%;
   left: 50%;
-  width: 120px;
+  width: 112px;
   aspect-ratio: 9 / 14;
-  margin-left: -60px;
-  margin-top: -92px;
+  margin-left: -56px;
+  margin-top: -86px;
   border-radius: 6px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   background-color: var(--surface-dark);
   will-change: transform;
 }
 
 .poster-wing-card.is-deep {
-  opacity: 0.56;
+  opacity: 0.52;
   filter: blur(1.4px);
 }
 
@@ -603,19 +602,6 @@ body {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-}
-
-.cin-rim-glow {
-  position: absolute;
-  bottom: 22%;
-  left: 50%;
-  width: 420px;
-  height: 420px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(165, 200, 255, 0.22) 0%, transparent 68%);
-  z-index: 1;
-  pointer-events: none;
 }
 
 .poster-ivo-cutout {
@@ -711,6 +697,7 @@ body {
   font-size: 16px;
   font-weight: 500;
   letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-white);
 }
 
@@ -899,6 +886,7 @@ body {
 .tl-clip-num {
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
   opacity: 0.7;
 }
 
@@ -982,6 +970,7 @@ body {
   font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   margin-bottom: 4px;
 }
 
@@ -1028,11 +1017,14 @@ body {
   border: 1px solid var(--border-light);
   cursor: ew-resize;
   user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
 }
 
 .rw-compare-layer {
   position: absolute;
   inset: 0;
+  pointer-events: none;
 }
 
 .rw-compare-layer img {
@@ -1041,6 +1033,10 @@ body {
   object-fit: cover;
   object-position: center 30%;
   display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
 }
 
 .rw-raw img {

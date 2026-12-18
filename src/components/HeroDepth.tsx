@@ -11,14 +11,14 @@ interface HeroDepthProps {
 }
 
 /**
- * 4 frames reais distribuídos nas laterais externas do pôster (100% face-safe:
- * nunca cruzam o centro/rosto do Ivo).
+ * 4 frames reais posicionados nas laterais inferiores (100% face-safe e title-safe:
+ * ficam atrás do nome IVO VENTURA e abaixo da linha do título, nunca tampando o texto nem o rosto).
  */
 const WING_FRAMES = [
-  { src: '/media/work/dasi.jpg', label: 'Campanha DASI', side: -1, xBase: -390, yBase: -40, depth: 0.9 },
-  { src: '/media/work/garagem.jpg', label: 'Garagem SSA', side: 1, xBase: 390, yBase: -10, depth: 0.85 },
-  { src: '/media/work/aftermovie.jpg', label: 'Aftermovie', side: -1, xBase: -295, yBase: 120, depth: 0.6 },
-  { src: '/media/work/tafc-drone.jpg', label: 'TAFC Drone', side: 1, xBase: 300, yBase: 135, depth: 0.65 },
+  { src: '/media/work/dasi.jpg', label: 'Campanha DASI', side: -1, xBase: -435, yBase: 105, depth: 0.85 },
+  { src: '/media/work/garagem.jpg', label: 'Garagem SSA', side: 1, xBase: 435, yBase: 115, depth: 0.85 },
+  { src: '/media/work/aftermovie.jpg', label: 'Aftermovie', side: -1, xBase: -305, yBase: 190, depth: 0.55 },
+  { src: '/media/work/tafc-drone.jpg', label: 'TAFC Drone', side: 1, xBase: 310, yBase: 195, depth: 0.55 },
 ];
 
 /**
@@ -116,7 +116,6 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
           style={{ backgroundImage: `url('${heroMedia.cinemaLensUrl}')` }}
         />
         <div className="poster-lens-scrim" />
-        <div className="cin-film-grain" />
       </div>
 
       {/* Viewfinder corners */}
@@ -197,7 +196,6 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
 
         {/* Plano 2: Recorte PNG do Ivo ancorado na base */}
         <div className="poster-subject-wrap">
-          <div className="cin-rim-glow" aria-hidden="true" />
           <img
             ref={cutoutRef}
             src={heroMedia.cutoutUrl}
@@ -211,7 +209,7 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
       <div className="poster-bottom-bar">
         <div className="wrap poster-bottom-inner">
           <div className="poster-copy">
-            <h1>Videomaker, editor de vídeo e fotógrafo.</h1>
+            <h1>Videomaker, editor de vídeo e fotógrafo</h1>
             <p>
               4 anos em Salvador, BA transformando festas, eventos corporativos e marcas em
               imagens de cinema.

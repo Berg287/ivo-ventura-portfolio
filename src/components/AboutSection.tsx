@@ -51,6 +51,7 @@ export function AboutSection() {
   };
 
   const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
     setDragging(true);
     e.currentTarget.setPointerCapture(e.pointerId);
     updateFromClientX(e.clientX);
@@ -113,7 +114,7 @@ export function AboutSection() {
         {/* Comparativo LOG vs Color Grading integrado no respiro editorial */}
         <div id="comparativo" className="ed-compare-block">
           <div className="ed-compare-head">
-            <h3>Do arquivo bruto ao corte final.</h3>
+            <h3>Do arquivo bruto ao corte final</h3>
             <p>Arraste a linha para comparar o perfil plano (LOG) com a finalização de cor.</p>
           </div>
 
@@ -123,6 +124,8 @@ export function AboutSection() {
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={() => setDragging(false)}
+            onPointerCancel={() => setDragging(false)}
+            onDragStart={(e) => e.preventDefault()}
             role="slider"
             aria-label="Comparativo entre arquivo bruto e color grading finalizado"
             aria-valuemin={8}
@@ -138,6 +141,7 @@ export function AboutSection() {
               <img
                 src={SITE_CONFIG.heroMedia.gradingSampleUrl}
                 alt="Arquivo bruto sem tratamento de cor"
+                draggable={false}
               />
               <span className="rw-compare-tag rw-tag-right">BRUTO (LOG)</span>
             </div>
@@ -149,6 +153,7 @@ export function AboutSection() {
               <img
                 src={SITE_CONFIG.heroMedia.gradingSampleUrl}
                 alt="Imagem com color grading e contraste final"
+                draggable={false}
               />
               <span className="rw-compare-tag rw-tag-left">COLOR FINAL</span>
             </div>
