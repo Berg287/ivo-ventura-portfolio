@@ -1606,8 +1606,20 @@ body {
 @media (max-width: 820px) {
   .wrap { padding: 0 20px; }
   .rw-links { display: none; }
-  .intro-pillars-grid { grid-template-columns: 1fr; gap: 10px; }
-  .poster-wings { display: none; }
+  .intro-pillars-stage { padding: 18px 16px; }
+  .intro-pillars-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .intro-pillar { min-height: 0; }
+  .intro-pillar-caption { padding: 14px 16px; gap: 2px; }
+  .intro-pillar-title { font-size: 18px; }
+  .poster-wing-card {
+    width: 86px;
+    margin-left: -43px;
+    margin-top: -66px;
+  }
   .poster-subject-wrap { height: min(58vh, 460px); }
   .poster-back-type { top: 28%; }
   .poster-back-type span { font-size: clamp(42px, 11.5vw, 82px); }
@@ -1627,6 +1639,11 @@ body {
   .rw-brand { white-space: nowrap; font-size: 15px; }
   .rw-nav { padding: 14px 0; gap: 8px; }
   .poster-stage { min-height: 360px; }
+  .poster-wing-card {
+    width: 64px;
+    margin-left: -32px;
+    margin-top: -50px;
+  }
   .poster-subject-wrap { height: min(46svh, 380px); }
   .poster-telemetry { top: 12px; font-size: 10px; }
   .poster-back-type { top: 26%; }

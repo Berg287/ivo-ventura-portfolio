@@ -92,15 +92,17 @@ export function HeroDepth({ onReplayIntro, onSelectProjectId }: HeroDepthProps) 
         cutoutRef.current.style.transform = `translate3d(${pointer.x * 10}px, 0, 0)`;
       }
 
-      // Plano 3: Frames laterais abrem caminho suavemente para fora no scroll
-      const scaleFactor = Math.min(1, window.innerWidth / 1280);
+      // Plano 3: Frames laterais abrem caminho suavemente para fora no scroll (adaptados até 390px)
+      const vw = window.innerWidth;
+      const scaleFactor = vw <= 640 ? Math.max(0.32, vw / 1180) : Math.min(1, vw / 1280);
+      const yMobileOffset = vw <= 640 ? -36 : 0;
       wingRefs.current.forEach((node, i) => {
         if (!node) return;
         const f = WING_FRAMES[i];
-        const floatY = Math.sin(elapsed * 0.8 + i * 1.4) * 10;
+        const floatY = Math.sin(elapsed * 0.8 + i * 1.4) * (vw <= 640 ? 6 : 10);
         const spreadOut = f.side * sp * 90;
         const x = f.xBase * scaleFactor + spreadOut + pointer.x * (24 * f.depth);
-        const y = f.yBase + floatY + pointer.y * (14 * f.depth);
+        const y = f.yBase * (vw <= 640 ? 0.62 : 1) + yMobileOffset + floatY + pointer.y * (14 * f.depth);
         const rotY = f.side * -10 + pointer.x * 6;
         node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateY(${rotY.toFixed(1)}deg)`;
       });
