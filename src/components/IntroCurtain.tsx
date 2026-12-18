@@ -8,14 +8,15 @@ interface IntroCurtainProps {
 type IntroPhase = 'pillars' | 'shutter-close' | 'shutter-open' | 'done';
 
 const PILLARS = [
-  { label: 'Videomaker', src: SITE_CONFIG.heroMedia.videomakerUrl },
-  { label: 'Editor de Vídeo', src: SITE_CONFIG.heroMedia.editorUrl },
-  { label: 'Fotógrafo', src: SITE_CONFIG.heroMedia.photographerUrl },
+  { role: '01 · CAPTAÇÃO', label: 'Videomaker', src: SITE_CONFIG.heroMedia.videomakerUrl },
+  { role: '02 · PÓS-PRODUÇÃO', label: 'Editor de Vídeo', src: SITE_CONFIG.heroMedia.editorUrl },
+  { role: '03 · OLHAR', label: 'Fotógrafo', src: SITE_CONFIG.heroMedia.photographerUrl },
 ];
 
 /**
- * Intro cinematográfica em 3 pilares reais (Videomaker, Editor, Fotógrafo)
- * seguida pelo fechamento e abertura do obturador radial da câmera revelando o Hero 3D.
+ * Intro cinematográfica cadenciada (~4.2s):
+ * Revela os 3 pilares reais um por vez com tempo de leitura,
+ * fecha o obturador de 6 lâminas da câmera e abre revelando o Hero 3D.
  */
 export function IntroCurtain({ replayKey = 0 }: IntroCurtainProps) {
   const [phase, setPhase] = useState<IntroPhase>(() => {
@@ -33,12 +34,13 @@ export function IntroCurtain({ replayKey = 0 }: IntroCurtainProps) {
     setPhase('pillars');
     setVisiblePillars(0);
 
-    const t1 = window.setTimeout(() => setVisiblePillars(1), 160);
-    const t2 = window.setTimeout(() => setVisiblePillars(2), 520);
-    const t3 = window.setTimeout(() => setVisiblePillars(3), 880);
-    const t4 = window.setTimeout(() => setPhase('shutter-close'), 1550);
-    const t5 = window.setTimeout(() => setPhase('shutter-open'), 1920);
-    const t6 = window.setTimeout(() => setPhase('done'), 2520);
+    const t1 = window.setTimeout(() => setVisiblePillars(1), 260);
+    const t2 = window.setTimeout(() => setVisiblePillars(2), 1020);
+    const t3 = window.setTimeout(() => setVisiblePillars(3), 1780);
+    // Segura os 3 pilares compostos antes do clique do obturador
+    const t4 = window.setTimeout(() => setPhase('shutter-close'), 2950);
+    const t5 = window.setTimeout(() => setPhase('shutter-open'), 3550);
+    const t6 = window.setTimeout(() => setPhase('done'), 4250);
 
     return () => {
       window.clearTimeout(t1);
@@ -54,8 +56,12 @@ export function IntroCurtain({ replayKey = 0 }: IntroCurtainProps) {
 
   return (
     <div className={`shutter-intro phase-${phase}`} aria-hidden="true">
-      {/* 3 Pillars Stage */}
       <div className="intro-pillars-stage">
+        <div className="intro-top-bar">
+          <span>IVO VENTURA</span>
+          <span>REC ● 24FPS · f/1.4</span>
+        </div>
+
         <div className="intro-pillars-grid">
           {PILLARS.map((pillar, index) => (
             <div
@@ -64,21 +70,36 @@ export function IntroCurtain({ replayKey = 0 }: IntroCurtainProps) {
             >
               <img src={pillar.src} alt="" />
               <div className="intro-pillar-caption">
-                <span>{pillar.label}</span>
+                <span className="intro-pillar-role">{pillar.role}</span>
+                <span className="intro-pillar-title">{pillar.label}</span>
               </div>
             </div>
           ))}
         </div>
 
         <div className="intro-footer-bar">
-          <span>IVO VENTURA</span>
+          <div className="intro-progress-track">
+            <div
+              className="intro-progress-fill"
+              style={{ width: `${(visiblePillars / 3) * 100}%` }}
+            />
+          </div>
           <span>SALVADOR, BA</span>
         </div>
       </div>
 
-      {/* Camera Shutter Iris Blades */}
+      {/* Obturador mecânico radial (6 lâminas + anel óptico) */}
       <div className="camera-iris">
-        <div className="iris-ring" />
+        <svg className="iris-blades-svg" viewBox="0 0 200 200" aria-hidden="true">
+          <g className="iris-blades-group" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" fill="none">
+            <circle cx="100" cy="100" r="88" />
+            <circle cx="100" cy="100" r="62" strokeDasharray="3 5" />
+            <line x1="100" y1="12" x2="100" y2="30" />
+            <line x1="100" y1="170" x2="100" y2="188" />
+            <line x1="12" y1="100" x2="30" y2="100" />
+            <line x1="170" y1="100" x2="188" y2="100" />
+          </g>
+        </svg>
       </div>
     </div>
   );

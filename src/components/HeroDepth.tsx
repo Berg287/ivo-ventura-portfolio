@@ -7,21 +7,20 @@ interface HeroDepthProps {
   onReplayIntro?: () => void;
 }
 
+/**
+ * 6 frames reais orbitando em um anel largo e inclinado ao redor do tronco/ombros do Ivo.
+ * Regra face-safe: nunca cruzam na frente do rosto dele (quando passam pela zona central,
+ * ficam sempre na camada de fundo atrás do recorte).
+ */
 const ORBIT_FRAMES = [
-  { src: '/media/work/dasi.jpg', label: 'Campanha DASI', phase: 0.2, yOffset: -95 },
-  { src: '/media/work/garagem.jpg', label: 'Garagem SSA', phase: 1.25, yOffset: 65 },
-  { src: '/media/work/aftermovie.jpg', label: 'Aftermovie', phase: 2.3, yOffset: -45 },
-  { src: '/media/work/tafc-drone.jpg', label: 'TAFC Drone', phase: 3.35, yOffset: 85 },
-  { src: '/media/work/olodum.jpg', label: 'Pelourinho', phase: 4.4, yOffset: -70 },
-  { src: '/media/ivo-fotografo.jpg', label: 'Fotografia', phase: 5.45, yOffset: 30 },
+  { src: '/media/work/dasi.jpg', label: 'Campanha DASI', phase: 0.0, yBase: 10 },
+  { src: '/media/work/garagem.jpg', label: 'Garagem SSA', phase: 1.05, yBase: 75 },
+  { src: '/media/work/aftermovie.jpg', label: 'Aftermovie', phase: 2.1, yBase: -15 },
+  { src: '/media/work/tafc-drone.jpg', label: 'TAFC Drone', phase: 3.15, yBase: 95 },
+  { src: '/media/work/olodum.jpg', label: 'Pelourinho', phase: 4.2, yBase: 25 },
+  { src: '/media/ivo-fotografo.jpg', label: 'Fotografia', phase: 5.25, yBase: 65 },
 ];
 
-/**
- * Hero 3D cinematográfico:
- * - Fundo: lente de câmera cinematográfica apontada para o usuário com parallax
- * - Centro-direita: foto principal recortada do Ivo (PNG transparente)
- * - Órbita 3D real: frames fotográficos circulando na frente e atrás dele com profundidade de campo
- */
 export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
   const lensRef = useRef<HTMLDivElement>(null);
   const cutoutRef = useRef<HTMLImageElement>(null);
@@ -44,44 +43,49 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
       const dt = Math.min(deltaTime / 1000, 0.05);
       elapsed += dt;
 
-      pointer.x += (pointer.tx - pointer.x) * 0.06;
-      pointer.y += (pointer.ty - pointer.y) * 0.06;
+      pointer.x += (pointer.tx - pointer.x) * 0.055;
+      pointer.y += (pointer.ty - pointer.y) * 0.055;
 
-      // 1. Cinema lens deep background parallax + subtle optical breathing
+      // 1. Lente cinematográfica ao fundo com parallax profundo
       if (lensRef.current) {
-        const breathe = 1.04 + Math.sin(elapsed * 0.55) * 0.015;
-        lensRef.current.style.transform = `translate3d(${-pointer.x * 22}px, ${-pointer.y * 14}px, 0) scale(${breathe})`;
+        const breathe = 1.04 + Math.sin(elapsed * 0.45) * 0.012;
+        lensRef.current.style.transform = `translate3d(${-pointer.x * 20}px, ${-pointer.y * 12}px, 0) scale(${breathe})`;
       }
 
-      // 2. Ivo cutout foreground parallax
+      // 2. Ivo ancorado na base (somente deslocamento horizontal sutil para nunca "voar")
       if (cutoutRef.current) {
-        cutoutRef.current.style.transform = `translate3d(${pointer.x * 14}px, ${pointer.y * 8}px, 0)`;
+        cutoutRef.current.style.transform = `translate3d(${pointer.x * 10}px, 0, 0)`;
       }
 
-      // 3. True 3D elliptical orbit of photography frames circling Ivo (front & back depth)
+      // 3. Órbita 3D face-safe: anel amplo ao redor da silhueta, sempre atrás na zona do rosto/centro
       const isCompact = window.innerWidth < 960;
-      const radiusX = isCompact ? 135 : 225;
-      const radiusZ = 150;
+      const radiusX = isCompact ? 150 : 255;
+      const radiusZ = 160;
 
       orbitRefs.current.forEach((node, i) => {
         if (!node) return;
         const frame = ORBIT_FRAMES[i];
-        const angle = frame.phase + elapsed * 0.34 + pointer.x * 0.32;
+        const angle = frame.phase + elapsed * 0.26 + pointer.x * 0.24;
 
-        const x = Math.cos(angle) * radiusX + pointer.x * 16;
+        const x = Math.cos(angle) * radiusX + pointer.x * 14;
         const z = Math.sin(angle) * radiusZ;
-        const y = frame.yOffset + Math.sin(angle * 1.4 + elapsed * 0.4) * 14 + pointer.y * 10;
+        // Inclinação da órbita mantém os frames na altura do tronco/ombros, longe da cabeça
+        const y = frame.yBase + Math.sin(angle) * 28 + pointer.y * 8;
 
-        // Normalize depth from [-1, 1] to drive scale, opacity, blur, and front/back stacking
-        const depthNorm = (z + radiusZ) / (radiusZ * 2); // 0 = far back, 1 = close front
-        const scale = 0.68 + depthNorm * 0.42;
-        const opacity = 0.34 + depthNorm * 0.66;
-        const blur = depthNorm < 0.42 ? (0.42 - depthNorm) * 4.5 : 0;
+        const depthNorm = (z + radiusZ) / (radiusZ * 2); // 0 = fundo, 1 = frente
+        const isInCenterSilhouette = Math.abs(x) < (isCompact ? 95 : 145);
+
+        // Face-safe: só fica na frente do Ivo nas laterais externas e abaixo do rosto; no centro vai sempre atrás
+        const inFront = z > 30 && !isInCenterSilhouette && y > 35;
+
+        const scale = 0.66 + depthNorm * 0.36;
+        const opacity = inFront ? 0.92 : 0.28 + depthNorm * 0.42;
+        const blur = inFront ? 0 : Math.max(0.8, (1 - depthNorm) * 3.8);
 
         node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
         node.style.opacity = opacity.toFixed(3);
-        node.style.zIndex = z >= 0 ? '16' : '4';
-        node.style.filter = blur > 0.1 ? `blur(${blur.toFixed(1)}px)` : 'none';
+        node.style.zIndex = inFront ? '14' : '4';
+        node.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : 'none';
       });
     };
 
@@ -97,7 +101,7 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
 
   return (
     <section className="cin-hero">
-      {/* Deep Background: Cinema Camera Lens pointed at the viewer */}
+      {/* Lente de cinema ao fundo + vinheta + grain */}
       <div className="cin-lens-wrap" aria-hidden="true">
         <div
           ref={lensRef}
@@ -105,7 +109,14 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
           style={{ backgroundImage: `url('${heroMedia.cinemaLensUrl}')` }}
         />
         <div className="cin-lens-scrim" />
+        <div className="cin-film-grain" />
       </div>
+
+      {/* Viewfinder corners */}
+      <div className="vf-corner vf-tl" aria-hidden="true" />
+      <div className="vf-corner vf-tr" aria-hidden="true" />
+      <div className="vf-corner vf-bl" aria-hidden="true" />
+      <div className="vf-corner vf-br" aria-hidden="true" />
 
       <div className="wrap cin-hero-top">
         <header className="rw-nav">
@@ -143,7 +154,10 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
 
       <div className="wrap cin-hero-stage">
         <div className="cin-hero-copy">
-          <p className="rw-micro cin-kicker">Salvador, BA · Videomaker · Editor · Fotógrafo</p>
+          <div className="cin-telemetry">
+            <span className="cin-rec-dot" aria-hidden="true" />
+            <span>SALVADOR, BA · f/1.4 · 24FPS · 4K</span>
+          </div>
           <h1>
             Imagem de cinema,
             <br />
@@ -168,7 +182,7 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
           </div>
         </div>
 
-        {/* 3D Orbiting Photos + Ivo Transparent PNG Cutout */}
+        {/* Palco 3D ancorado na base: Ivo nunca flutua e o rosto fica 100% livre */}
         <div className="cin-orbit-stage">
           <div className="cin-rim-glow" aria-hidden="true" />
 
@@ -194,10 +208,8 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
         </div>
       </div>
 
-      <div className="wrap cin-hero-bottom">
-        <span className="rw-micro">Direção · Captação · Pós-produção</span>
-        <span className="rw-micro">Role para conhecer ↓</span>
-      </div>
+      {/* Vinheta suave na base do Hero para assentar o recorte sem corte seco */}
+      <div className="cin-bottom-fade" aria-hidden="true" />
     </section>
   );
 }
