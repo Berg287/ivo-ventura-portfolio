@@ -34,7 +34,7 @@ export const SITE_CONFIG: SiteConfig = {
   // Substituir pelo número real do Ivo no formato DDI + DDD + número
   whatsappPhone: '5571999999999',
   // Substituir pelo nome e link da sua empresa
-  agencyName: '[Sua Empresa]',
+  agencyName: 'Studio Digital',
   agencyUrl: '#contato',
   heroMedia: {
     cutoutUrl: '/media/ivo-cutout.png',

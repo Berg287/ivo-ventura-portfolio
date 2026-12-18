@@ -88,7 +88,7 @@ export function IntroCurtain({ replayKey = 0 }: IntroCurtainProps) {
           <div className="intro-progress-track">
             <div
               className="intro-progress-fill"
-              style={{ width: `${(visiblePillars / 3) * 100}%` }}
+              style={{ transform: `scaleX(${(visiblePillars / 3).toFixed(4)})` }}
             />
           </div>
           <span>SALVADOR, BA</span>

@@ -18,7 +18,7 @@ body {
   color: var(--ink-white);
   font-size: 16px;
   line-height: 1.45;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -30,12 +30,19 @@ body {
   width: 100%;
 }
 
-.rw-micro,
+.rw-micro {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--slate-cool);
+}
+
 .tl-mono {
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--slate-cool);
 }
@@ -69,11 +76,11 @@ body {
   border: 1px solid var(--border-dark);
   border-radius: 4px;
   color: var(--ink-white);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 5px 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  padding: 5px 12px;
   cursor: pointer;
   transition: transform 140ms var(--ease-out), border-color 180ms ease;
 }
@@ -198,7 +205,7 @@ body {
 .intro-pillar-title {
   font-family: 'Syne', sans-serif;
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--ink-white);
 }
@@ -225,9 +232,11 @@ body {
 }
 
 .intro-progress-fill {
+  width: 100%;
   height: 100%;
   background-color: var(--ink-white);
-  transition: width 640ms var(--ease-out);
+  transform-origin: left;
+  transition: transform 640ms var(--ease-out);
 }
 
 .camera-iris {
@@ -285,8 +294,8 @@ body {
   text-decoration: none;
   font-family: 'Syne', sans-serif;
   font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: 0;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -379,7 +388,7 @@ body {
   font-family: inherit;
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   text-decoration: none;
   cursor: pointer;
   transition: transform 160ms var(--ease-out), color 220ms ease, border-color 220ms ease;
@@ -594,10 +603,10 @@ body {
 
 .poster-back-type span {
   font-family: 'Syne', sans-serif;
-  font-size: clamp(44px, 8.4vw, 138px);
-  font-weight: 800;
+  font-size: clamp(44px, 8.8vw, 144px);
+  font-weight: 600;
   line-height: 0.88;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
   color: rgba(255, 255, 255, 0.94);
   white-space: nowrap;
 }
@@ -649,10 +658,10 @@ body {
   padding: 6px 8px;
   background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.88));
   color: var(--ink-white);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
   text-align: left;
   opacity: 0;
   transition: opacity 180ms ease;
@@ -713,8 +722,8 @@ body {
 .poster-copy h1 {
   font-family: 'Syne', sans-serif;
   font-size: clamp(20px, 2.2vw, 28px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   line-height: 1.1;
   margin-bottom: 6px;
 }
@@ -850,9 +859,9 @@ body {
 .tl-inspector h2 {
   font-family: 'Syne', sans-serif;
   font-size: clamp(28px, 3.2vw, 40px);
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
 }
 
 .tl-desc {
@@ -1028,9 +1037,9 @@ body {
 .ed-about-copy h2 {
   font-family: 'Syne', sans-serif;
   font-size: clamp(32px, 4.2vw, 52px);
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   margin-bottom: 22px;
 }
 
@@ -1055,17 +1064,17 @@ body {
 .ed-stat-val {
   font-family: 'Syne', sans-serif;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   margin-bottom: 4px;
 }
 
 .ed-stat-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
   color: var(--slate-cool);
 }
 
@@ -1086,8 +1095,8 @@ body {
 .ed-compare-head h3 {
   font-family: 'Syne', sans-serif;
   font-size: clamp(26px, 3.2vw, 40px);
-  font-weight: 700;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
 }
 
 .ed-compare-head p {
@@ -1206,9 +1215,9 @@ body {
 .rw-portfolio-head h2,
 .rw-cta h2 {
   font-family: 'Syne', sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
 }
 
 .rw-strip-head h2,
