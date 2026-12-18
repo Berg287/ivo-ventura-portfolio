@@ -118,6 +118,9 @@ body {
   position: relative;
   z-index: 2;
   flex: 1;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -152,10 +155,13 @@ body {
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
   min-height: 0;
+  overflow: hidden;
 }
 
 .intro-pillar {
   position: relative;
+  height: 100%;
+  min-height: 0;
   border-radius: 6px;
   overflow: hidden;
   border: 1px solid var(--border-dark);
