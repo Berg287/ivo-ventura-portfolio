@@ -1,0 +1,17 @@
+:root {
+  --bg-dark: #09090a;
+  --surface-dark: #121214;
+  --bg-warm: #f4f0e8;
+  --surface-warm: #eae4d9;
+  --ink-light: #f4f0e8;
+  --ink-dark: #0d0d0f;
+  --muted-light: #8e8b84;
+  --muted-dark: #54514c;
+  --accent: #e5a93c;
+  --accent-hover: #eeb750;
+  --border-dark: rgba(255, 255, 255, 0.1);
+  --border-warm: rgba(13, 13, 15, 0.14);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-curtain: cubic-bezier(0.77, 0, 0.175, 1);
+}

@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import {
+  PORTFOLIO_ITEMS,
+  SERVICES,
+  buildWhatsAppUrl,
+  clampGalleryIndex,
+  filterPortfolio,
+} from '../src/data/portfolio';
+
+describe('portfolio data & helpers', () => {
+  it('builds a properly encoded WhatsApp URL with pre-filled service text', () => {
+    const url = buildWhatsAppUrl('5571999999999', 'Edição de Vídeo');
+    expect(url).toContain('https://wa.me/5571999999999?text=');
+    expect(url).toContain(encodeURIComponent('Edição de Vídeo'));
+  });
+
+  it('filters portfolio items by category and returns all on "all"', () => {
+    expect(filterPortfolio(PORTFOLIO_ITEMS, 'all')).toHaveLength(PORTFOLIO_ITEMS.length);
+    const events = filterPortfolio(PORTFOLIO_ITEMS, 'eventos');
+    expect(events.length).toBeGreaterThan(0);
+    expect(events.every((item) => item.category === 'eventos')).toBe(true);
+  });
+
+  it('keeps the 3 core services without editorial portraits', () => {
+    expect(SERVICES).toHaveLength(3);
+    const combinedText = SERVICES.map((s) => `${s.title} ${s.description}`).join(' ').toLowerCase();
+    expect(combinedText).not.toContain('retrato editorial');
+    expect(combinedText).not.toContain('retratos editoriais');
+  });
+
+  it('clamps and wraps gallery indices safely without out-of-bounds', () => {
+    expect(clampGalleryIndex(0, 3)).toBe(0);
+    expect(clampGalleryIndex(-1, 3)).toBe(2);
+    expect(clampGalleryIndex(3, 3)).toBe(0);
+    expect(clampGalleryIndex(1, 0)).toBe(0);
+  });
+});
