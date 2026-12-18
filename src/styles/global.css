@@ -551,10 +551,10 @@ body {
 
 .poster-back-type span {
   font-family: 'Syne', sans-serif;
-  font-size: clamp(54px, 10.6vw, 172px);
+  font-size: clamp(44px, 8.4vw, 138px);
   font-weight: 800;
   line-height: 0.88;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.045em;
   color: rgba(255, 255, 255, 0.94);
   white-space: nowrap;
 }
