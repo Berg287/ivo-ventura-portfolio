@@ -676,18 +676,9 @@ body {
   display: block;
   padding: 0;
   text-align: left;
-  clip-path: inset(0 0 100% 0);
-  opacity: 0;
   transition:
-    clip-path 560ms var(--ease-curtain),
-    opacity 420ms ease,
     transform 220ms var(--ease-out),
     border-color 200ms ease;
-}
-
-.portfolio-grid-3d.is-revealed .work-tile-3d {
-  clip-path: inset(0 0 0 0);
-  opacity: 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
