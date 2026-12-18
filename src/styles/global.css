@@ -552,10 +552,10 @@ body {
 
 .poster-back-type span {
   font-family: 'Syne', sans-serif;
-  font-size: clamp(64px, 13.8vw, 215px);
+  font-size: clamp(54px, 10.6vw, 172px);
   font-weight: 800;
   line-height: 0.88;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.05em;
   color: rgba(255, 255, 255, 0.92);
   white-space: nowrap;
 }
@@ -734,13 +734,12 @@ body {
   position: absolute;
   inset: 0;
   opacity: 0;
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 480ms var(--ease-curtain), opacity 280ms ease;
+  z-index: 1;
+  transition: opacity 320ms var(--ease-out);
 }
 
 .tl-monitor-frame.is-active {
   opacity: 1;
-  clip-path: inset(0 0 0 0);
   z-index: 2;
 }
 
