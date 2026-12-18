@@ -1666,10 +1666,23 @@ body {
   .poster-subject-wrap { height: min(58vh, 460px); }
   .poster-back-type { top: 28%; }
   .poster-back-type span { font-size: clamp(42px, 11.5vw, 82px); }
+  .tl-section {
+    min-height: 100svh;
+    padding: 14px 0;
+  }
+  .tl-shell { gap: 12px; }
+  .tl-topbar { padding: 8px 12px; gap: 8px; }
+  .tl-timecode { font-size: 13px; }
   .tl-workspace,
-  .ed-about-grid { grid-template-columns: 1fr; }
-  .tl-monitor { min-height: 300px; }
-  .tl-clips-grid { grid-template-columns: 1fr; }
+  .ed-about-grid { grid-template-columns: 1fr; gap: 12px; }
+  .tl-monitor { min-height: 220px; }
+  .tl-inspector { padding: 16px; gap: 10px; }
+  .tl-inspector h2 { font-size: 22px; }
+  .tl-desc { font-size: 13px; line-height: 1.4; }
+  .tl-tags { margin: 0; gap: 6px; }
+  .tl-tags li { font-size: 11px; padding: 4px 8px; }
+  .tl-clips-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tl-clip { padding: 8px 6px; font-size: 11px; gap: 4px; flex-direction: column; align-items: flex-start; }
   .rw-card-featured { grid-column: span 1; }
   .rw-card-featured .rw-card-media { aspect-ratio: 9 / 14; }
   .clip-tabs-wrap { max-width: 100%; overflow-x: auto; }

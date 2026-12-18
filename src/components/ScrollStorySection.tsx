@@ -44,9 +44,10 @@ export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
     const section = sectionRef.current;
     if (!section) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (window.innerWidth <= 820) return;
 
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 721px)', () => {
       triggerRef.current = ScrollTrigger.create({
         trigger: section,
         start: 'top top',
@@ -62,10 +63,34 @@ export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
           setAudioEnergy(0.25 + vel * 0.75);
         },
       });
-    }, sectionRef);
+      return () => {
+        triggerRef.current = null;
+      };
+    });
+
+    mm.add('(max-width: 720px)', () => {
+      triggerRef.current = ScrollTrigger.create({
+        trigger: section,
+        start: 'top top',
+        end: '+=160%',
+        pin: true,
+        scrub: 0.4,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          setProgress(self.progress);
+          const idx = Math.min(2, Math.floor(self.progress * 3));
+          setActiveIndex(idx);
+          const vel = Math.min(1, Math.abs(self.getVelocity()) / 1800);
+          setAudioEnergy(0.25 + vel * 0.75);
+        },
+      });
+      return () => {
+        triggerRef.current = null;
+      };
+    });
 
     return () => {
-      ctx.revert();
+      mm.revert();
       triggerRef.current = null;
     };
   }, []);
