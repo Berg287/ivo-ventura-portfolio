@@ -1,47 +1,42 @@
 import { buildWhatsAppUrl } from '../data/portfolio';
 import { SITE_CONFIG } from '../data/siteConfig';
 
-/**
- * Direct WhatsApp conversion block and discrete 1-line agency portfolio credit.
- */
 export function FooterCta() {
   const { brandName, handle, city, whatsappPhone, agencyName, agencyUrl } = SITE_CONFIG;
 
   return (
-    <div className="wrap" id="contato">
-      <section className="footer-cta">
-        <span className="mono" style={{ color: 'var(--accent)' }}>
-          DISPONÍVEL PARA SALVADOR E REGIÃO
-        </span>
-        <h2>
-          Vamos gravar o próximo <em>projeto?</em>
-        </h2>
-        <a
-          href={buildWhatsAppUrl(whatsappPhone)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn-primary"
-        >
-          Chamar no WhatsApp →
-        </a>
-      </section>
-
-      <footer className="site-footer">
-        <span>
-          © {new Date().getFullYear()} {brandName} ({handle}) — {city}
-        </span>
-        <span>
-          Experiência desenvolvida por{' '}
+    <div id="contato" className="rw-footer-wrap">
+      <div className="wrap">
+        <section className="rw-cta">
+          <h2>Vamos gravar o próximo projeto?</h2>
+          <p>Disponível para festas, eventos corporativos, marcas e edição remota.</p>
           <a
-            href={agencyUrl}
-            target={agencyUrl.startsWith('http') ? '_blank' : undefined}
-            rel={agencyUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-            className="agency-link"
+            href={buildWhatsAppUrl(whatsappPhone)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rw-btn-solid"
           >
-            {agencyName}
+            Chamar no WhatsApp →
           </a>
-        </span>
-      </footer>
+        </section>
+
+        <footer className="rw-footer">
+          <span>
+            © {new Date().getFullYear()} {brandName} ({handle}) · {city}
+          </span>
+          <span>
+            Experiência criada por{' '}
+            <a
+              href={agencyUrl}
+              target={agencyUrl.startsWith('http') ? '_blank' : undefined}
+              rel={agencyUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
+              className="rw-agency-link"
+            >
+              {agencyName}
+            </a>
+          </span>
+        </footer>
+      </div>
     </div>
   );
 }

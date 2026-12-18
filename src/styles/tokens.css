@@ -1,16 +1,21 @@
+/* Runway-inspired cinematic design system (from awesome-design-md) */
 :root {
-  --bg-dark: #09090a;
-  --surface-dark: #121214;
-  --bg-warm: #f4f0e8;
-  --surface-warm: #eae4d9;
-  --ink-light: #f4f0e8;
-  --ink-dark: #0d0d0f;
-  --muted-light: #8e8b84;
-  --muted-dark: #54514c;
-  --accent: #e5a93c;
-  --accent-hover: #eeb750;
-  --border-dark: rgba(255, 255, 255, 0.1);
-  --border-warm: rgba(13, 13, 15, 0.14);
+  --bg-black: #000000;
+  --bg-deep: #030303;
+  --surface-dark: #141414;
+  --surface-elevated: #1a1a1a;
+  --border-dark: #27272a;
+
+  --bg-white: #ffffff;
+  --bg-cloud: #e9ecf2;
+  --border-light: #d0d4d4;
+
+  --ink-white: #ffffff;
+  --ink-black: #0c0c0c;
+  --ink-charcoal: #404040;
+  --slate-cool: #767d88;
+  --slate-mid: #7d848e;
+  --muted-gray: #a7a7a7;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-curtain: cubic-bezier(0.77, 0, 0.175, 1);

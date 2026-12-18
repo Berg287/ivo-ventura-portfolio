@@ -3,12 +3,11 @@ import type { PointerEvent as ReactPointerEvent } from 'react';
 import { SITE_CONFIG } from '../data/siteConfig';
 
 /**
- * Momento interativo Awwwards / Emil Kowalski:
- * slider com clip-path comparando imagem em perfil plano (LOG/Bruto) vs. finalizada com cor.
+ * Interactive color grading comparison slider using clip-path on Ivo's real photo.
  */
 export function BeforeAfterSection() {
   const boxRef = useRef<HTMLDivElement>(null);
-  const [splitPct, setSplitPct] = useState(54);
+  const [splitPct, setSplitPct] = useState(52);
   const [dragging, setDragging] = useState(false);
 
   const updateFromClientX = (clientX: number) => {
@@ -29,34 +28,20 @@ export function BeforeAfterSection() {
     updateFromClientX(e.clientX);
   };
 
-  const handlePointerUp = () => {
-    setDragging(false);
-  };
-
   return (
-    <section id="comparativo" className="compare-section">
+    <section id="comparativo" className="rw-compare">
       <div className="wrap">
-        <div className="section-header" style={{ marginBottom: 32 }}>
-          <div>
-            <span
-              className="mono"
-              style={{ color: 'var(--accent)', display: 'block', marginBottom: 8 }}
-            >
-              PROVA VISUAL • EDIÇÃO &amp; COLOR GRADING
-            </span>
-            <h2>Do arquivo bruto ao corte final.</h2>
-          </div>
-          <span className="mono" style={{ color: 'var(--muted-light)' }}>
-            ARRASTE A BARRA PARA COMPARAR
-          </span>
+        <div className="rw-strip-head">
+          <h2>Do arquivo bruto ao corte final.</h2>
+          <p>Arraste a linha para comparar o perfil plano (LOG) com o color grading finalizado.</p>
         </div>
 
         <div
           ref={boxRef}
-          className="compare-box"
+          className="rw-compare-box"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
+          onPointerUp={() => setDragging(false)}
           role="slider"
           aria-label="Comparativo entre arquivo bruto e color grading finalizado"
           aria-valuemin={8}
@@ -68,24 +53,24 @@ export function BeforeAfterSection() {
             if (e.key === 'ArrowRight') setSplitPct((p) => Math.min(92, p + 4));
           }}
         >
-          <div className="compare-layer compare-raw">
+          <div className="rw-compare-layer rw-raw">
             <img src={SITE_CONFIG.heroMedia.secondaryUrl} alt="Arquivo bruto sem tratamento de cor" />
-            <span className="mono compare-badge compare-badge-right">BRUTO (LOG)</span>
+            <span className="rw-compare-tag rw-tag-right">BRUTO (LOG)</span>
           </div>
 
           <div
-            className="compare-layer compare-graded"
+            className="rw-compare-layer rw-graded"
             style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
           >
             <img
               src={SITE_CONFIG.heroMedia.secondaryUrl}
-              alt="Imagem com color grading quente e contraste final"
+              alt="Imagem com color grading e contraste final"
             />
-            <span className="mono compare-badge compare-badge-left">COLOR + FINALIZAÇÃO</span>
+            <span className="rw-compare-tag rw-tag-left">COLOR FINAL</span>
           </div>
 
-          <div className="compare-divider" style={{ left: `${splitPct}%` }}>
-            <div className="compare-knob" aria-hidden="true">
+          <div className="rw-compare-line" style={{ left: `${splitPct}%` }}>
+            <div className="rw-compare-knob" aria-hidden="true">
               ↔
             </div>
           </div>

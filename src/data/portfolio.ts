@@ -1,16 +1,15 @@
 export type PortfolioCategory = 'edicao' | 'eventos' | 'foto';
 
 export interface ServiceItem {
-  number: string;
+  id: string;
   title: string;
   description: string;
   whatsappTopic: string;
+  previewUrl: string;
 }
 
 export interface AboutProfile {
-  eyebrow: string;
   headline: string;
-  highlight: string;
   paragraphs: string[];
   portraitUrl: string;
   portraitAlt: string;
@@ -32,116 +31,112 @@ export interface PortfolioItem {
   badge: string;
   aspectRatio: '9/16' | '4/5' | '16/9';
   coverUrl: string;
-  accentGradient: string;
   instagramUrl: string;
   media: MediaAsset[];
 }
 
 export const SERVICES: ServiceItem[] = [
   {
-    number: '01',
+    id: 'edicao',
     title: 'Edição de Vídeo',
     description:
-      'Cortes dinâmicos, Reels, aftermovies, sound design e tratamento de cor para marcas e criadores.',
+      'Cortes rítmicos, Reels, aftermovies, sound design e tratamento de cor para marcas e criadores.',
     whatsappTopic: 'Edição de Vídeo',
+    previewUrl: '/media/work/dasi.jpg',
   },
   {
-    number: '02',
+    id: 'eventos',
     title: 'Cobertura de Eventos',
     description:
-      'Festas e eventos corporativos em Salvador e região — captação ágil, energia de pista, palco e drone.',
+      'Festas e eventos corporativos em Salvador e região, com captação ágil de pista, palco, bastidores e drone.',
     whatsappTopic: 'Cobertura de Eventos (Festas e Corporativos)',
+    previewUrl: '/media/work/aftermovie.jpg',
   },
   {
-    number: '03',
+    id: 'foto',
     title: 'Fotografia Profissional',
     description:
-      'Cobertura fotográfica de eventos e fotografia comercial para marcas com entrega organizada.',
+      'Cobertura fotográfica de eventos e fotografia comercial para marcas com entrega rápida e organizada.',
     whatsappTopic: 'Fotografia Profissional',
+    previewUrl: '/media/work/garagem.jpg',
   },
 ];
 
 export const ABOUT_IVO: AboutProfile = {
-  eyebrow: 'CONHECER O PROFISSIONAL',
-  headline: 'Baiano, publicitário e',
-  highlight: 'obcecado por ritmo.',
+  headline: 'Baiano, publicitário e obcecado por ritmo.',
   paragraphs: [
-    'Sou Ivo Ventura (@ivodomkt / @_ivofilipe), videomaker, editor de vídeo e fotógrafo baseado em Salvador-BA, graduando em Publicidade e Propaganda e com 4 anos de atuação no mercado.',
-    'Do ritmo intenso de festas e eventos corporativos à direção e edição de campanhas para marcas como DASI e Garagem SSA, uno captação ágil (mobile, câmera e drone) com acabamento cinematográfico.',
+    'Ivo Ventura (@ivodomkt) é videomaker, editor de vídeo e fotógrafo em Salvador, BA. Estudante de Publicidade e Propaganda com 4 anos de mercado, une visão estratégica de marca com linguagem ágil de redes sociais.',
+    'Da energia de festas e eventos corporativos à direção e finalização de campanhas para marcas como DASI e Garagem SSA, entrega imagens feitas para segurar atenção do primeiro ao último frame.',
   ],
   portraitUrl: '/media/ivo-bonfim.jpg',
-  portraitAlt: 'Ivo Ventura no Senhor do Bonfim, em Salvador-BA',
+  portraitAlt: 'Ivo Ventura em Salvador, Bahia',
   stats: [
-    { value: '4 anos', label: 'De mercado audiovisual' },
-    { value: 'Salvador—BA', label: 'Atuação local e região' },
-    { value: 'Publicidade', label: 'Visão estratégica e criativa' },
+    { value: '4 anos', label: 'Mercado audiovisual' },
+    { value: 'Salvador, BA', label: 'Atuação presencial e remota' },
+    { value: 'Publicidade', label: 'Direção, corte e cor' },
   ],
 };
 
 export const PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'dasi-campanha',
-    title: 'Campanha DASI — O Amanhã se Costura Hoje',
-    subtitle: 'Direção, captação e edição • Campanha Dia das Mães',
+    title: 'Campanha DASI: O Amanhã se Costura Hoje',
+    subtitle: 'Direção, captação e edição',
     category: 'edicao',
-    badge: 'CAMPANHA • EDIÇÃO',
-    aspectRatio: '4/5',
-    coverUrl: '/media/ivo-hero.jpg',
-    accentGradient: 'linear-gradient(155deg, #6e3b17 0%, #17120e 58%, #09090a 100%)',
+    badge: 'Campanha · Edição',
+    aspectRatio: '9/16',
+    coverUrl: '/media/work/dasi.jpg',
     instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DOv-B6-kRNM/',
     media: [
       {
         type: 'instagram',
         src: 'https://www.instagram.com/reel/DOv-B6-kRNM/embed/',
-        alt: 'Campanha DASI — O Amanhã se Costura Hoje',
-      },
-    ],
-  },
-  {
-    id: 'aftermovie-festa',
-    title: 'Aftermovie — Cobertura de Festa',
-    subtitle: 'Captação dinâmica e edição rítmica • @dude.andrade_',
-    category: 'eventos',
-    badge: 'FESTA • AFTERMOVIE',
-    aspectRatio: '4/5',
-    coverUrl: '/media/ivo-bonfim.jpg',
-    accentGradient: 'linear-gradient(155deg, #7c2432 0%, #1a0f12 60%, #09090a 100%)',
-    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DZfy60XhOpp/',
-    media: [
-      {
-        type: 'instagram',
-        src: 'https://www.instagram.com/reel/DZfy60XhOpp/embed/',
-        alt: 'Aftermovie cobertura de festa por Ivo Ventura',
+        alt: 'Campanha DASI: O Amanhã se Costura Hoje',
       },
     ],
   },
   {
     id: 'garagem-ssa',
-    title: 'Garagem SSA — Jetta GLI (Bela Vista)',
-    subtitle: 'Showcase automotivo • Captação & Color Grading',
+    title: 'Garagem SSA: Volkswagen Jetta GLI',
+    subtitle: 'Showcase automotivo · Bela Vista Shopping',
     category: 'foto',
-    badge: 'AUTOMOTIVO • VISUAL',
-    aspectRatio: '4/5',
-    coverUrl: '/media/ivo-hero.jpg',
-    accentGradient: 'linear-gradient(155deg, #13545c 0%, #0d1d20 58%, #09090a 100%)',
+    badge: 'Automotivo · Comercial',
+    aspectRatio: '9/16',
+    coverUrl: '/media/work/garagem.jpg',
     instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DPZMll0kTPJ/',
     media: [
       {
         type: 'instagram',
         src: 'https://www.instagram.com/reel/DPZMll0kTPJ/embed/',
-        alt: 'Garagem SSA Jetta GLI no Shopping Bela Vista',
+        alt: 'Garagem SSA Volkswagen Jetta GLI',
+      },
+    ],
+  },
+  {
+    id: 'aftermovie-festa',
+    title: 'Aftermovie: Festa e Cobertura',
+    subtitle: 'Captação dinâmica · @dude.andrade_',
+    category: 'eventos',
+    badge: 'Festa · Aftermovie',
+    aspectRatio: '9/16',
+    coverUrl: '/media/work/aftermovie.jpg',
+    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DZfy60XhOpp/',
+    media: [
+      {
+        type: 'instagram',
+        src: 'https://www.instagram.com/reel/DZfy60XhOpp/embed/',
+        alt: 'Aftermovie cobertura de festa',
       },
     ],
   },
   {
     id: 'tafc-drone',
-    title: 'TAFC 40 Finals — Cobertura & Drone',
-    subtitle: 'Complexo Arena Villas • Imagens aéreas e highlights',
+    title: 'TAFC 40 Finals: Cobertura Aérea',
+    subtitle: 'Complexo Arena Villas · Drone e highlights',
     category: 'eventos',
-    badge: 'EVENTO • DRONE',
-    aspectRatio: '4/5',
-    coverUrl: '/media/ivo-bonfim.jpg',
-    accentGradient: 'linear-gradient(155deg, #1d3557 0%, #0e1726 60%, #09090a 100%)',
+    badge: 'Evento · Drone',
+    aspectRatio: '9/16',
+    coverUrl: '/media/work/tafc-drone.jpg',
     instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DOtDpQ1kRiL/',
     media: [
       {
@@ -153,37 +148,69 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
   },
   {
     id: 'salvador-historia',
-    title: 'Salvador é História! — Pelourinho & Olodum',
-    subtitle: 'Estética retrô e edição cultural • Centro Histórico',
+    title: 'Salvador é História: Pelourinho e Olodum',
+    subtitle: 'Edição cultural e estética retrô',
     category: 'edicao',
-    badge: 'REEL • EDITORIAL',
-    aspectRatio: '4/5',
-    coverUrl: '/media/ivo-bonfim.jpg',
-    accentGradient: 'linear-gradient(155deg, #8a5a18 0%, #21170a 60%, #09090a 100%)',
+    badge: 'Reel · Edição',
+    aspectRatio: '9/16',
+    coverUrl: '/media/work/olodum.jpg',
     instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DEaA8Apxvql/',
     media: [
       {
         type: 'instagram',
         src: 'https://www.instagram.com/reel/DEaA8Apxvql/embed/',
-        alt: 'Salvador é história — Pelourinho e Olodum',
+        alt: 'Salvador é história: Pelourinho e Olodum',
       },
     ],
   },
   {
     id: 'ct-oto-segundo',
-    title: 'C.T. Oto Segundo — Cobertura de Evento',
-    subtitle: 'Cerimônia de graduação • Lauro de Freitas',
+    title: 'C.T. Oto Segundo: Cerimônia',
+    subtitle: 'Cobertura de evento · Lauro de Freitas',
     category: 'foto',
-    badge: 'EVENTO • COBERTURA',
-    aspectRatio: '4/5',
-    coverUrl: '/media/ivo-hero.jpg',
-    accentGradient: 'linear-gradient(155deg, #2d4f43 0%, #101b17 60%, #09090a 100%)',
+    badge: 'Evento · Cobertura',
+    aspectRatio: '9/16',
+    coverUrl: '/media/work/oto-segundo.jpg',
     instagramUrl: 'https://www.instagram.com/ctotosegundo/reel/DSK-0rkkRgK/',
     media: [
       {
         type: 'instagram',
         src: 'https://www.instagram.com/reel/DSK-0rkkRgK/embed/',
         alt: 'Cobertura de evento C.T. Oto Segundo',
+      },
+    ],
+  },
+  {
+    id: 'tafc-acao',
+    title: 'TAFC 40 Finals: Quadra e Ação',
+    subtitle: 'Cortes rápidos e ritmo esportivo',
+    category: 'edicao',
+    badge: 'Esporte · Edição',
+    aspectRatio: '9/16',
+    coverUrl: '/media/work/futevolei.jpg',
+    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DHHPkPASJW9/',
+    media: [
+      {
+        type: 'instagram',
+        src: 'https://www.instagram.com/reel/DHHPkPASJW9/embed/',
+        alt: 'TAFC 40 Finals quadra e ação',
+      },
+    ],
+  },
+  {
+    id: 'ec-bahia',
+    title: 'Esporte Clube Bahia: 94 Anos',
+    subtitle: 'Arquibancada e narrativa documental',
+    category: 'eventos',
+    badge: 'Cultura · Vídeo',
+    aspectRatio: '9/16',
+    coverUrl: '/media/work/bahia.jpg',
+    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DESqueSxfrj/',
+    media: [
+      {
+        type: 'instagram',
+        src: 'https://www.instagram.com/reel/DESqueSxfrj/embed/',
+        alt: 'Esporte Clube Bahia 94 Anos',
       },
     ],
   },

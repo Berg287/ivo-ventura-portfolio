@@ -24,7 +24,7 @@ export const SITE_CONFIG: SiteConfig = {
   personalHandle: '@_ivofilipe',
   instagramUrl: 'https://www.instagram.com/ivodomkt',
   personalInstagramUrl: 'https://www.instagram.com/_ivofilipe',
-  city: 'Salvador—BA',
+  city: 'Salvador, BA',
   // Substituir pelo número real do Ivo no formato DDI + DDD + número
   whatsappPhone: '5571999999999',
   // Substituir pelo nome e link da sua empresa
