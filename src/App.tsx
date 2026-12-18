@@ -4,8 +4,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { IntroCurtain } from './components/IntroCurtain';
 import { HeroDepth } from './components/HeroDepth';
+import { ScrollStorySection } from './components/ScrollStorySection';
 import { ReelStripSection } from './components/ReelStripSection';
-import { ServicesSection } from './components/ServicesSection';
 import { AboutSection } from './components/AboutSection';
 import { BeforeAfterSection } from './components/BeforeAfterSection';
 import { PortfolioSection } from './components/PortfolioSection';
@@ -17,6 +17,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
   const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
+  const [introReplayKey, setIntroReplayKey] = useState(0);
 
   // Single-clock Lenis smooth scroll synced to GSAP ticker (disabled under reduced motion)
   useEffect(() => {
@@ -44,11 +45,11 @@ export function App() {
 
   return (
     <>
-      <IntroCurtain />
+      <IntroCurtain replayKey={introReplayKey} />
       <main>
-        <HeroDepth />
+        <HeroDepth onReplayIntro={() => setIntroReplayKey((k) => k + 1)} />
+        <ScrollStorySection />
         <ReelStripSection onSelectItem={setSelectedItem} />
-        <ServicesSection />
         <AboutSection />
         <BeforeAfterSection />
         <PortfolioSection onSelectItem={setSelectedItem} />

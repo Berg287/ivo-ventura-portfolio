@@ -2,10 +2,13 @@ export type PortfolioCategory = 'edicao' | 'eventos' | 'foto';
 
 export interface ServiceItem {
   id: string;
+  roleLabel: string;
   title: string;
   description: string;
+  highlights: string[];
   whatsappTopic: string;
-  previewUrl: string;
+  photoUrl: string;
+  photoAlt: string;
 }
 
 export interface AboutProfile {
@@ -37,43 +40,52 @@ export interface PortfolioItem {
 
 export const SERVICES: ServiceItem[] = [
   {
-    id: 'edicao',
-    title: 'Edição de Vídeo',
-    description:
-      'Cortes rítmicos, Reels, aftermovies, sound design e tratamento de cor para marcas e criadores.',
-    whatsappTopic: 'Edição de Vídeo',
-    previewUrl: '/media/work/dasi.jpg',
-  },
-  {
     id: 'eventos',
+    roleLabel: 'Videomaker',
     title: 'Cobertura de Eventos',
     description:
-      'Festas e eventos corporativos em Salvador e região, com captação ágil de pista, palco, bastidores e drone.',
+      'Festas e eventos corporativos em Salvador e região. Captação ágil com gimbal, olhar atento aos bastidores, palco, público e tomadas aéreas de drone.',
+    highlights: ['Festas e aftermovies', 'Eventos corporativos', 'Gimbal + Drone'],
     whatsappTopic: 'Cobertura de Eventos (Festas e Corporativos)',
-    previewUrl: '/media/work/aftermovie.jpg',
+    photoUrl: '/media/ivo-videomaker.jpg',
+    photoAlt: 'Ivo Ventura filmando evento com câmera estabilizada em gimbal',
+  },
+  {
+    id: 'edicao',
+    roleLabel: 'Editor de Vídeo',
+    title: 'Edição de Vídeo',
+    description:
+      'Da decupagem à finalização: cortes dinâmicos, Reels, aftermovies, sound design e color grading pensados para prender atenção do primeiro ao último frame.',
+    highlights: ['Reels e campanhas', 'Ritmo e sound design', 'Color grading'],
+    whatsappTopic: 'Edição de Vídeo',
+    photoUrl: '/media/ivo-editor.jpg',
+    photoAlt: 'Ivo Ventura editando vídeo na timeline profissional no estúdio',
   },
   {
     id: 'foto',
+    roleLabel: 'Fotógrafo',
     title: 'Fotografia Profissional',
     description:
-      'Cobertura fotográfica de eventos e fotografia comercial para marcas com entrega rápida e organizada.',
+      'Cobertura fotográfica de eventos e fotografia comercial para marcas, com direção de luz natural ou artificial, tratamento consistente e entrega rápida.',
+    highlights: ['Eventos e bastidores', 'Fotografia comercial', 'Entrega tratada'],
     whatsappTopic: 'Fotografia Profissional',
-    previewUrl: '/media/work/garagem.jpg',
+    photoUrl: '/media/ivo-fotografo.jpg',
+    photoAlt: 'Ivo Ventura fotografando em ação com câmera profissional',
   },
 ];
 
 export const ABOUT_IVO: AboutProfile = {
-  headline: 'Baiano, publicitário e obcecado por ritmo.',
+  headline: 'Publicitário, baiano e obcecado por cada frame.',
   paragraphs: [
-    'Ivo Ventura (@ivodomkt) é videomaker, editor de vídeo e fotógrafo em Salvador, BA. Estudante de Publicidade e Propaganda com 4 anos de mercado, une visão estratégica de marca com linguagem ágil de redes sociais.',
-    'Da energia de festas e eventos corporativos à direção e finalização de campanhas para marcas como DASI e Garagem SSA, entrega imagens feitas para segurar atenção do primeiro ao último frame.',
+    'Ivo Ventura (@ivodomkt) atua há 4 anos no mercado audiovisual em Salvador, BA. Unindo formação em Publicidade e Propaganda com domínio técnico de captação e pós-produção, entrega projetos que combinam estética de cinema com performance real.',
+    'Do ritmo intenso de festas e eventos corporativos à direção e finalização de campanhas para marcas como DASI e Garagem SSA, cada projeto é conduzido com pontualidade, direção clara e acabamento impecável.',
   ],
   portraitUrl: '/media/ivo-bonfim.jpg',
   portraitAlt: 'Ivo Ventura em Salvador, Bahia',
   stats: [
-    { value: '4 anos', label: 'Mercado audiovisual' },
-    { value: 'Salvador, BA', label: 'Atuação presencial e remota' },
-    { value: 'Publicidade', label: 'Direção, corte e cor' },
+    { value: '4 anos', label: 'De mercado audiovisual' },
+    { value: 'Salvador, BA', label: 'Presencial e edição remota' },
+    { value: '3 frentes', label: 'Vídeo, edição e fotografia' },
   ],
 };
 

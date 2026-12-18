@@ -54,7 +54,10 @@ export function BeforeAfterSection() {
           }}
         >
           <div className="rw-compare-layer rw-raw">
-            <img src={SITE_CONFIG.heroMedia.secondaryUrl} alt="Arquivo bruto sem tratamento de cor" />
+            <img
+              src={SITE_CONFIG.heroMedia.gradingSampleUrl}
+              alt="Arquivo bruto sem tratamento de cor"
+            />
             <span className="rw-compare-tag rw-tag-right">BRUTO (LOG)</span>
           </div>
 
@@ -63,7 +66,7 @@ export function BeforeAfterSection() {
             style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
           >
             <img
-              src={SITE_CONFIG.heroMedia.secondaryUrl}
+              src={SITE_CONFIG.heroMedia.gradingSampleUrl}
               alt="Imagem com color grading e contraste final"
             />
             <span className="rw-compare-tag rw-tag-left">COLOR FINAL</span>

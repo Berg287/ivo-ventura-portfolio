@@ -1,8 +1,14 @@
 export interface HeroMediaConfig {
-  /** Retrato principal do Ivo exibido no palco 3D do Hero. */
-  portraitUrl: string;
-  /** Imagem secundária usada na seção Conhecer o Profissional / Comparativo. */
-  secondaryUrl: string;
+  /** Recorte PNG transparente do Ivo em destaque no Hero 3D. */
+  cutoutUrl: string;
+  /** Fundo cinematográfico de lente apontada para o usuário. */
+  cinemaLensUrl: string;
+  /** Fotos dos 3 pilares usadas na Intro e na narrativa de scroll. */
+  videomakerUrl: string;
+  editorUrl: string;
+  photographerUrl: string;
+  /** Foto usada no comparativo de color grading. */
+  gradingSampleUrl: string;
 }
 
 export interface SiteConfig {
@@ -31,7 +37,11 @@ export const SITE_CONFIG: SiteConfig = {
   agencyName: '[Sua Empresa]',
   agencyUrl: '#contato',
   heroMedia: {
-    portraitUrl: '/media/ivo-hero.jpg',
-    secondaryUrl: '/media/ivo-bonfim.jpg',
+    cutoutUrl: '/media/ivo-cutout.png',
+    cinemaLensUrl: '/media/cinema-lens-bg.jpg',
+    videomakerUrl: '/media/ivo-videomaker.jpg',
+    editorUrl: '/media/ivo-editor.jpg',
+    photographerUrl: '/media/ivo-fotografo.jpg',
+    gradingSampleUrl: '/media/ivo-fotografo.jpg',
   },
 };
