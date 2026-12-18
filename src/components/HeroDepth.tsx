@@ -4,34 +4,40 @@ import { SITE_CONFIG } from '../data/siteConfig';
 import { buildWhatsAppUrl } from '../data/portfolio';
 
 /**
- * Path A Hero: full-bleed 3D multi-plane depth parallax reacting to pointer movement.
- * Falls back cleanly to single-layer depth when foregroundCutoutUrl is omitted.
+ * Hero 3D interativo com a imagem real do Ivo Ventura em primeiro plano,
+ * camadas com translateZ(24px / 44px) e brilho especular reativo ao mouse.
  */
 export function HeroDepth() {
-  const bgRef = useRef<HTMLDivElement>(null);
-  const subjectRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const sheenRef = useRef<HTMLDivElement>(null);
+  const bgGlowRef = useRef<HTMLDivElement>(null);
 
   const handlePointerMove = (e: ReactPointerEvent<HTMLElement>) => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
-    const x = e.clientX / window.innerWidth - 0.5;
-    const y = e.clientY / window.innerHeight - 0.5;
+    const nx = e.clientX / window.innerWidth - 0.5;
+    const ny = e.clientY / window.innerHeight - 0.5;
 
-    if (bgRef.current) {
-      bgRef.current.style.transform = `scale(1.06) translate3d(${-x * 16}px, ${-y * 12}px, 0)`;
+    if (cardRef.current) {
+      cardRef.current.style.transform = `rotateY(${nx * 18}deg) rotateX(${-ny * 16}deg)`;
     }
-    if (subjectRef.current) {
-      subjectRef.current.style.transform = `translate3d(${x * 24}px, ${y * 16}px, 0)`;
+    if (sheenRef.current) {
+      const px = (nx + 0.5) * 100;
+      const py = (ny + 0.5) * 100;
+      sheenRef.current.style.background = `radial-gradient(circle at ${px}% ${py}%, rgba(229, 169, 60, 0.28), transparent 55%)`;
+    }
+    if (bgGlowRef.current) {
+      bgGlowRef.current.style.transform = `translate3d(${-nx * 36}px, ${-ny * 26}px, 0)`;
     }
   };
 
   const handlePointerLeave = () => {
-    if (bgRef.current) {
-      bgRef.current.style.transform = 'scale(1.06) translate3d(0, 0, 0)';
+    if (cardRef.current) {
+      cardRef.current.style.transform = 'rotateY(-6deg) rotateX(4deg)';
     }
-    if (subjectRef.current) {
-      subjectRef.current.style.transform = 'translate3d(0, 0, 0)';
+    if (bgGlowRef.current) {
+      bgGlowRef.current.style.transform = 'translate3d(0, 0, 0)';
     }
   };
 
@@ -43,64 +49,97 @@ export function HeroDepth() {
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
-      <div className="depth-stage" aria-hidden="true">
-        <div
-          ref={bgRef}
-          className="depth-layer depth-bg"
-          style={{ backgroundImage: `url('${heroMedia.backgroundUrl}')` }}
-        />
-        {heroMedia.foregroundCutoutUrl ? (
-          <div
-            ref={subjectRef}
-            className="depth-layer depth-subject"
-            style={{ backgroundImage: `url('${heroMedia.foregroundCutoutUrl}')` }}
-          />
-        ) : null}
-      </div>
-      <div className="hero-scrim" aria-hidden="true" />
+      <div ref={bgGlowRef} className="hero-ambient-glow" aria-hidden="true" />
 
       <div className="wrap">
         <header className="site-header">
           <a href="#" className="brand-link">
             <span>{brandName.toUpperCase()}</span>
-            <span className="mono" style={{ color: 'var(--muted-light)' }}>
+            <span className="mono" style={{ color: 'var(--accent)' }}>
               {handle}
             </span>
           </a>
           <nav className="nav-links" aria-label="Navegação principal">
             <a href="#servicos">Serviços</a>
+            <a href="#comparativo">Color &amp; Corte</a>
             <a href="#sobre">Sobre o Ivo</a>
             <a href="#portfolio">Portfólio</a>
           </nav>
         </header>
       </div>
 
-      <div className="wrap">
+      <div className="wrap hero-3d-grid">
         <div className="hero-a-content">
-          <span className="mono" style={{ color: 'var(--accent)' }}>
-            VIDEOMAKER • EDITOR • FOTÓGRAFO
-          </span>
+          <div className="hero-kicker mono">
+            <span className="rec-pulse" aria-hidden="true" />
+            <span>VIDEOMAKER • EDITOR • FOTÓGRAFO</span>
+          </div>
+
           <h1>
-            O ritmo do evento, <em>em cada corte.</em>
+            Ivo Ventura, <em>ritmo e imagem</em> direto de Salvador.
           </h1>
+
           <p>
-            Edição de vídeo, cobertura de festas e eventos corporativos e fotografia
-            profissional em Salvador-BA.
+            Publicitário com 4 anos de mercado transformando festas, eventos corporativos e
+            marcas em vídeos com corte preciso e fotografia profissional.
           </p>
-          <a
-            href={buildWhatsAppUrl(whatsappPhone)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-primary"
-          >
-            Pedir orçamento no WhatsApp →
-          </a>
+
+          <div className="hero-pills mono" aria-label="Especialidades">
+            <span>EDIÇÃO DE VÍDEO</span>
+            <span>FESTAS &amp; CORPORATIVOS</span>
+            <span>FOTOGRAFIA</span>
+            <span>DRONE</span>
+          </div>
+
+          <div className="hero-actions">
+            <a
+              href={buildWhatsAppUrl(whatsappPhone)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary"
+            >
+              Pedir orçamento no WhatsApp →
+            </a>
+            <a href="#portfolio" className="btn btn-ghost">
+              Ver trabalhos do @ivodomkt
+            </a>
+          </div>
+        </div>
+
+        {/* 3D Interactive Portrait Stage */}
+        <div className="hero-3d-stage">
+          <div ref={cardRef} className="ivo-3d-card">
+            <img
+              src={heroMedia.portraitUrl}
+              alt="Ivo Ventura — Videomaker e Editor de Vídeo em Salvador-BA"
+              className="ivo-3d-photo"
+            />
+            <div ref={sheenRef} className="ivo-3d-sheen" aria-hidden="true" />
+
+            {/* Floating 3D Depth HUD Layers */}
+            <div className="ivo-3d-hud-top" aria-hidden="true">
+              <span className="mono hud-chip">REC ● {handle}</span>
+              <span className="mono hud-chip hud-accent">4 ANOS EXP</span>
+            </div>
+
+            <div className="ivo-3d-hud-bottom">
+              <div className="mono" style={{ color: 'var(--accent)' }}>
+                {city}
+              </div>
+              <div className="serif" style={{ fontSize: 28, lineHeight: 1.05 }}>
+                Ivo Ventura
+              </div>
+              <div className="mono" style={{ color: 'rgba(244,240,232,0.72)', marginTop: 4 }}>
+                MOBILE MAKER • SOCIAL MEDIA • DRONE
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
       <div className="wrap">
         <div className="hero-meta mono">
-          <span>{city}</span>
+          <span>MOVA O MOUSE SOBRE O PALCO 3D</span>
           <span>SCROLL PARA EXPLORAR ↓</span>
         </div>
       </div>

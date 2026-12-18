@@ -8,7 +8,7 @@ interface LightboxModalProps {
 }
 
 /**
- * Accessible Lightbox supporting single images, multi-photo galleries, and MP4 video.
+ * Accessible Lightbox supporting Instagram Reels/Posts embeds, MP4 video, and photo galleries.
  * Manages focus trap, focus restoration, body scroll lock, and safe video/fullscreen keys.
  */
 export function LightboxModal({ item, onClose }: LightboxModalProps) {
@@ -36,7 +36,7 @@ export function LightboxModal({ item, onClose }: LightboxModalProps) {
       if (e.key === 'Tab' && cardRef.current) {
         const focusable = Array.from(
           cardRef.current.querySelectorAll<HTMLElement>(
-            'button:not([disabled]), [href], video[controls], [tabindex]:not([tabindex="-1"])'
+            'button:not([disabled]), [href], iframe, video[controls], [tabindex]:not([tabindex="-1"])'
           )
         );
         if (focusable.length === 0) return;
@@ -101,19 +101,39 @@ export function LightboxModal({ item, onClose }: LightboxModalProps) {
               </span>
               <h3 style={{ fontSize: 20, marginTop: 4 }}>{item.title}</h3>
             </div>
-            <button
-              ref={closeBtnRef}
-              type="button"
-              className="btn btn-ghost"
-              style={{ padding: '8px 16px', minHeight: 38, fontSize: 13 }}
-              onClick={onClose}
-            >
-              Fechar (Esc)
-            </button>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <a
+                href={item.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-ghost"
+                style={{ padding: '8px 14px', minHeight: 38, fontSize: 12 }}
+              >
+                Abrir no Instagram ↗
+              </a>
+              <button
+                ref={closeBtnRef}
+                type="button"
+                className="btn btn-ghost"
+                style={{ padding: '8px 16px', minHeight: 38, fontSize: 13 }}
+                onClick={onClose}
+              >
+                Fechar (Esc)
+              </button>
+            </div>
           </div>
 
           <div className="modal-media-wrap">
-            {currentAsset.type === 'video' ? (
+            {currentAsset.type === 'instagram' ? (
+              <iframe
+                key={currentAsset.src}
+                src={currentAsset.src}
+                title={currentAsset.alt}
+                className="modal-ig-iframe"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+              />
+            ) : currentAsset.type === 'video' ? (
               <video
                 key={currentAsset.src}
                 src={currentAsset.src}

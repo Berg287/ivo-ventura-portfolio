@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { IntroCurtain } from './components/IntroCurtain';
 import { HeroDepth } from './components/HeroDepth';
 import { ServicesSection } from './components/ServicesSection';
+import { BeforeAfterSection } from './components/BeforeAfterSection';
 import { AboutSection } from './components/AboutSection';
 import { PortfolioSection } from './components/PortfolioSection';
 import { LightboxModal } from './components/LightboxModal';
@@ -17,6 +18,7 @@ export function App() {
       <main>
         <HeroDepth />
         <ServicesSection />
+        <BeforeAfterSection />
         <AboutSection />
         <PortfolioSection onSelectItem={setSelectedItem} />
       </main>
@@ -25,4 +27,5 @@ export function App() {
     </>
   );
 }
+
 export default App;

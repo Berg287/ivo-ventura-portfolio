@@ -18,7 +18,7 @@ export interface AboutProfile {
 }
 
 export interface MediaAsset {
-  type: 'image' | 'video';
+  type: 'image' | 'video' | 'instagram';
   src: string;
   poster?: string;
   alt: string;
@@ -27,10 +27,13 @@ export interface MediaAsset {
 export interface PortfolioItem {
   id: string;
   title: string;
+  subtitle: string;
   category: PortfolioCategory;
   badge: string;
   aspectRatio: '9/16' | '4/5' | '16/9';
   coverUrl: string;
+  accentGradient: string;
+  instagramUrl: string;
   media: MediaAsset[];
 }
 
@@ -39,40 +42,39 @@ export const SERVICES: ServiceItem[] = [
     number: '01',
     title: 'Edição de Vídeo',
     description:
-      'Cortes dinâmicos, Reels, aftermovies e tratamento de cor para marcas e criadores.',
+      'Cortes dinâmicos, Reels, aftermovies, sound design e tratamento de cor para marcas e criadores.',
     whatsappTopic: 'Edição de Vídeo',
   },
   {
     number: '02',
     title: 'Cobertura de Eventos',
     description:
-      'Festas e eventos corporativos em Salvador e região, captando energia e bastidores.',
+      'Festas e eventos corporativos em Salvador e região — captação ágil, energia de pista, palco e drone.',
     whatsappTopic: 'Cobertura de Eventos (Festas e Corporativos)',
   },
   {
     number: '03',
     title: 'Fotografia Profissional',
     description:
-      'Cobertura fotográfica de eventos e fotografia comercial com entrega ágil e consistente.',
+      'Cobertura fotográfica de eventos e fotografia comercial para marcas com entrega organizada.',
     whatsappTopic: 'Fotografia Profissional',
   },
 ];
 
 export const ABOUT_IVO: AboutProfile = {
   eyebrow: 'CONHECER O PROFISSIONAL',
-  headline: 'Quem está por trás',
-  highlight: 'da câmera.',
+  headline: 'Baiano, publicitário e',
+  highlight: 'obcecado por ritmo.',
   paragraphs: [
-    'Sou Ivo Ventura (@ivodomkt), videomaker, editor de vídeo e fotógrafo baseado em Salvador-BA, com formação em Publicidade e Propaganda e 4 anos de atuação no mercado.',
-    'Do ritmo rápido das festas e eventos corporativos à direção e edição de campanhas para marcas, uno agilidade de captação com acabamento visual pensado para prender atenção.',
+    'Sou Ivo Ventura (@ivodomkt / @_ivofilipe), videomaker, editor de vídeo e fotógrafo baseado em Salvador-BA, graduando em Publicidade e Propaganda e com 4 anos de atuação no mercado.',
+    'Do ritmo intenso de festas e eventos corporativos à direção e edição de campanhas para marcas como DASI e Garagem SSA, uno captação ágil (mobile, câmera e drone) com acabamento cinematográfico.',
   ],
-  portraitUrl:
-    'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1000&q=85',
-  portraitAlt: 'Ivo Ventura segurando câmera profissional durante produção',
+  portraitUrl: '/media/ivo-bonfim.jpg',
+  portraitAlt: 'Ivo Ventura no Senhor do Bonfim, em Salvador-BA',
   stats: [
     { value: '4 anos', label: 'De mercado audiovisual' },
     { value: 'Salvador—BA', label: 'Atuação local e região' },
-    { value: '4K / Reels', label: 'Entrega multi-formato' },
+    { value: 'Publicidade', label: 'Visão estratégica e criativa' },
   ],
 };
 
@@ -80,101 +82,108 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'dasi-campanha',
     title: 'Campanha DASI — O Amanhã se Costura Hoje',
+    subtitle: 'Direção, captação e edição • Campanha Dia das Mães',
     category: 'edicao',
     badge: 'CAMPANHA • EDIÇÃO',
-    aspectRatio: '9/16',
-    coverUrl:
-      'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=900&q=80',
+    aspectRatio: '4/5',
+    coverUrl: '/media/ivo-hero.jpg',
+    accentGradient: 'linear-gradient(155deg, #6e3b17 0%, #17120e 58%, #09090a 100%)',
+    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DOv-B6-kRNM/',
     media: [
       {
-        type: 'image',
-        src: 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1200&q=85',
-        alt: 'Edição e color grading de campanha comercial',
+        type: 'instagram',
+        src: 'https://www.instagram.com/reel/DOv-B6-kRNM/embed/',
+        alt: 'Campanha DASI — O Amanhã se Costura Hoje',
       },
     ],
   },
   {
-    id: 'festa-aftermovie',
-    title: 'Aftermovie — Festa & Pista',
+    id: 'aftermovie-festa',
+    title: 'Aftermovie — Cobertura de Festa',
+    subtitle: 'Captação dinâmica e edição rítmica • @dude.andrade_',
     category: 'eventos',
     badge: 'FESTA • AFTERMOVIE',
     aspectRatio: '4/5',
-    coverUrl:
-      'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80',
+    coverUrl: '/media/ivo-bonfim.jpg',
+    accentGradient: 'linear-gradient(155deg, #7c2432 0%, #1a0f12 60%, #09090a 100%)',
+    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DZfy60XhOpp/',
     media: [
       {
-        type: 'image',
-        src: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1400&q=85',
-        alt: 'Cobertura de festa com luzes de palco',
+        type: 'instagram',
+        src: 'https://www.instagram.com/reel/DZfy60XhOpp/embed/',
+        alt: 'Aftermovie cobertura de festa por Ivo Ventura',
       },
     ],
   },
   {
     id: 'garagem-ssa',
-    title: 'Garagem SSA — Automotivo',
+    title: 'Garagem SSA — Jetta GLI (Bela Vista)',
+    subtitle: 'Showcase automotivo • Captação & Color Grading',
     category: 'foto',
-    badge: 'FOTO • COMERCIAL',
+    badge: 'AUTOMOTIVO • VISUAL',
     aspectRatio: '4/5',
-    coverUrl:
-      'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80',
+    coverUrl: '/media/ivo-hero.jpg',
+    accentGradient: 'linear-gradient(155deg, #13545c 0%, #0d1d20 58%, #09090a 100%)',
+    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DPZMll0kTPJ/',
     media: [
       {
-        type: 'image',
-        src: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=85',
-        alt: 'Fotografia automotiva comercial de alto contraste',
-      },
-      {
-        type: 'image',
-        src: 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=1400&q=85',
-        alt: 'Detalhe de câmera em produção comercial',
+        type: 'instagram',
+        src: 'https://www.instagram.com/reel/DPZMll0kTPJ/embed/',
+        alt: 'Garagem SSA Jetta GLI no Shopping Bela Vista',
       },
     ],
   },
   {
-    id: 'evento-corporativo',
-    title: 'Evento Corporativo — Salvador',
+    id: 'tafc-drone',
+    title: 'TAFC 40 Finals — Cobertura & Drone',
+    subtitle: 'Complexo Arena Villas • Imagens aéreas e highlights',
     category: 'eventos',
-    badge: 'CORPORATIVO • COBERTURA',
-    aspectRatio: '16/9',
-    coverUrl:
-      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80',
+    badge: 'EVENTO • DRONE',
+    aspectRatio: '4/5',
+    coverUrl: '/media/ivo-bonfim.jpg',
+    accentGradient: 'linear-gradient(155deg, #1d3557 0%, #0e1726 60%, #09090a 100%)',
+    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DOtDpQ1kRiL/',
     media: [
       {
-        type: 'image',
-        src: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1400&q=85',
-        alt: 'Cobertura de evento corporativo em auditório',
+        type: 'instagram',
+        src: 'https://www.instagram.com/reel/DOtDpQ1kRiL/embed/',
+        alt: 'Cobertura aérea com drone TAFC 40 Finals',
       },
     ],
   },
   {
     id: 'salvador-historia',
-    title: 'Salvador é História — Reel Editorial',
+    title: 'Salvador é História! — Pelourinho & Olodum',
+    subtitle: 'Estética retrô e edição cultural • Centro Histórico',
     category: 'edicao',
-    badge: 'REEL • EDIÇÃO',
-    aspectRatio: '9/16',
-    coverUrl:
-      'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?auto=format&fit=crop&w=900&q=80',
+    badge: 'REEL • EDITORIAL',
+    aspectRatio: '4/5',
+    coverUrl: '/media/ivo-bonfim.jpg',
+    accentGradient: 'linear-gradient(155deg, #8a5a18 0%, #21170a 60%, #09090a 100%)',
+    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DEaA8Apxvql/',
     media: [
       {
-        type: 'image',
-        src: 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?auto=format&fit=crop&w=1200&q=85',
-        alt: 'Produção audiovisual cultural em Salvador',
+        type: 'instagram',
+        src: 'https://www.instagram.com/reel/DEaA8Apxvql/embed/',
+        alt: 'Salvador é história — Pelourinho e Olodum',
       },
     ],
   },
   {
-    id: 'cobertura-foto-evento',
-    title: 'Cobertura Fotográfica — Evento & Marca',
+    id: 'ct-oto-segundo',
+    title: 'C.T. Oto Segundo — Cobertura de Evento',
+    subtitle: 'Cerimônia de graduação • Lauro de Freitas',
     category: 'foto',
-    badge: 'FOTO • EVENTO',
+    badge: 'EVENTO • COBERTURA',
     aspectRatio: '4/5',
-    coverUrl:
-      'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=900&q=80',
+    coverUrl: '/media/ivo-hero.jpg',
+    accentGradient: 'linear-gradient(155deg, #2d4f43 0%, #101b17 60%, #09090a 100%)',
+    instagramUrl: 'https://www.instagram.com/ctotosegundo/reel/DSK-0rkkRgK/',
     media: [
       {
-        type: 'image',
-        src: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1400&q=85',
-        alt: 'Cobertura fotográfica de evento corporativo',
+        type: 'instagram',
+        src: 'https://www.instagram.com/reel/DSK-0rkkRgK/embed/',
+        alt: 'Cobertura de evento C.T. Oto Segundo',
       },
     ],
   },
