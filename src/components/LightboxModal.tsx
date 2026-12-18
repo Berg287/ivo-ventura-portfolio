@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { clampGalleryIndex } from '../data/portfolio';
+import { useEffect, useRef, useState } from 'react';
+import { clampGalleryIndex, shouldHandleLightboxKey } from '../data/portfolio';
 import type { PortfolioItem } from '../data/portfolio';
 
 interface LightboxModalProps {
@@ -9,10 +9,13 @@ interface LightboxModalProps {
 
 /**
  * Accessible Lightbox supporting single images, multi-photo galleries, and MP4 video.
- * Enters from scale(0.95) and closes on Escape or backdrop click.
+ * Manages focus trap, focus restoration, body scroll lock, and safe video/fullscreen keys.
  */
 export function LightboxModal({ item, onClose }: LightboxModalProps) {
   const [mediaIndex, setMediaIndex] = useState(0);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setMediaIndex(0);
@@ -21,18 +24,58 @@ export function LightboxModal({ item, onClose }: LightboxModalProps) {
   useEffect(() => {
     if (!item) return;
 
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      closeBtnRef.current?.focus();
+    }, 0);
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Tab' && cardRef.current) {
+        const focusable = Array.from(
+          cardRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], video[controls], [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+
+      const targetTag = e.target instanceof HTMLElement ? e.target.tagName : undefined;
+      const action = shouldHandleLightboxKey(
+        e.key,
+        targetTag,
+        Boolean(document.fullscreenElement),
+        e.defaultPrevented
+      );
+
+      if (action === 'close') {
         onClose();
-      } else if (item.media.length > 1 && e.key === 'ArrowRight') {
+      } else if (action === 'next' && item.media.length > 1) {
         setMediaIndex((prev) => clampGalleryIndex(prev + 1, item.media.length));
-      } else if (item.media.length > 1 && e.key === 'ArrowLeft') {
+      } else if (action === 'prev' && item.media.length > 1) {
         setMediaIndex((prev) => clampGalleryIndex(prev - 1, item.media.length));
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+      previousFocusRef.current?.focus();
+    };
   }, [item, onClose]);
 
   const currentAsset = item ? item.media[clampGalleryIndex(mediaIndex, item.media.length)] : null;
@@ -41,15 +84,16 @@ export function LightboxModal({ item, onClose }: LightboxModalProps) {
   return (
     <div
       className={`modal-backdrop${item ? ' open' : ''}`}
-      role="dialog"
-      aria-modal="true"
-      aria-label={item ? item.title : 'Visualização de portfólio'}
+      role={item ? 'dialog' : undefined}
+      aria-modal={item ? 'true' : undefined}
+      aria-hidden={item ? undefined : 'true'}
+      aria-label={item ? item.title : undefined}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       {item && currentAsset ? (
-        <div className="modal-card">
+        <div ref={cardRef} className="modal-card">
           <div className="modal-head">
             <div>
               <span className="mono" style={{ color: 'var(--accent)' }}>
@@ -58,6 +102,7 @@ export function LightboxModal({ item, onClose }: LightboxModalProps) {
               <h3 style={{ fontSize: 20, marginTop: 4 }}>{item.title}</h3>
             </div>
             <button
+              ref={closeBtnRef}
               type="button"
               className="btn btn-ghost"
               style={{ padding: '8px 16px', minHeight: 38, fontSize: 13 }}

@@ -35,13 +35,12 @@ export function PortfolioSection({ onSelectItem }: PortfolioSectionProps) {
           </div>
         </div>
 
-        <div className="tabs" role="tablist" aria-label="Filtrar portfólio por categoria">
+        <div className="tabs" role="group" aria-label="Filtrar portfólio por categoria">
           {TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
-              role="tab"
-              aria-selected={activeCategory === tab.id}
+              aria-pressed={activeCategory === tab.id}
               className={`tab-btn${activeCategory === tab.id ? ' active' : ''}`}
               onClick={() => setActiveCategory(tab.id)}
             >

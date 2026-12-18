@@ -5,6 +5,7 @@ import {
   buildWhatsAppUrl,
   clampGalleryIndex,
   filterPortfolio,
+  shouldHandleLightboxKey,
 } from '../src/data/portfolio';
 
 describe('portfolio data & helpers', () => {
@@ -33,5 +34,14 @@ describe('portfolio data & helpers', () => {
     expect(clampGalleryIndex(-1, 3)).toBe(2);
     expect(clampGalleryIndex(3, 3)).toBe(0);
     expect(clampGalleryIndex(1, 0)).toBe(0);
+  });
+
+  it('guards Lightbox keyboard shortcuts during video focus and fullscreen', () => {
+    expect(shouldHandleLightboxKey('Escape', 'DIV', false, false)).toBe('close');
+    expect(shouldHandleLightboxKey('Escape', 'VIDEO', true, false)).toBe('ignore');
+    expect(shouldHandleLightboxKey('Escape', 'DIV', false, true)).toBe('ignore');
+    expect(shouldHandleLightboxKey('ArrowRight', 'VIDEO', false, false)).toBe('ignore');
+    expect(shouldHandleLightboxKey('ArrowLeft', 'BUTTON', false, false)).toBe('prev');
+    expect(shouldHandleLightboxKey('ArrowRight', 'BUTTON', false, false)).toBe('next');
   });
 });

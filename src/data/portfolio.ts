@@ -200,3 +200,23 @@ export function clampGalleryIndex(index: number, length: number): number {
   if (length <= 0) return 0;
   return ((index % length) + length) % length;
 }
+
+export type LightboxKeyAction = 'close' | 'prev' | 'next' | 'ignore';
+
+export function shouldHandleLightboxKey(
+  key: string,
+  targetTagName: string | undefined,
+  isFullscreen: boolean,
+  defaultPrevented: boolean
+): LightboxKeyAction {
+  if (defaultPrevented) return 'ignore';
+  if (key === 'Escape') {
+    return isFullscreen ? 'ignore' : 'close';
+  }
+  if (targetTagName?.toUpperCase() === 'VIDEO') {
+    return 'ignore';
+  }
+  if (key === 'ArrowLeft') return 'prev';
+  if (key === 'ArrowRight') return 'next';
+  return 'ignore';
+}
