@@ -3,10 +3,21 @@ import { SITE_CONFIG } from '../data/siteConfig';
 
 /**
  * Ato 5 — Fechamento Cinematográfico (Resolution & Hold):
- * Retorno sutil da lente de cinema + cantos de visor + CTA direcional + assinatura da empresa.
+ * Retorno sutil da lente de cinema + contatos reais do Ivo (WhatsApp, E-mail, Instagram) + assinatura da empresa.
  */
 export function FooterCta() {
-  const { brandName, handle, city, whatsappPhone, agencyName, agencyUrl, heroMedia } = SITE_CONFIG;
+  const {
+    brandName,
+    handle,
+    instagramUrl,
+    email,
+    phoneDisplay,
+    city,
+    whatsappPhone,
+    agencyName,
+    agencyUrl,
+    heroMedia,
+  } = SITE_CONFIG;
 
   return (
     <div id="contato" className="res-footer-wrap">
@@ -32,8 +43,23 @@ export function FooterCta() {
             rel="noopener noreferrer"
             className="rw-btn-solid btn-wipe-dark"
           >
-            <span>Chamar no WhatsApp →</span>
+            <span>Chamar no WhatsApp · {phoneDisplay} →</span>
           </a>
+
+          <div className="res-contacts">
+            <a href={`mailto:${email}`} className="emil-link">
+              {email}
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="emil-link"
+            >
+              {handle}
+            </a>
+          </div>
         </section>
 
         <footer className="rw-footer">

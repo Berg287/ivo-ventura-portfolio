@@ -17,8 +17,11 @@ export interface SiteConfig {
   personalHandle: string;
   instagramUrl: string;
   personalInstagramUrl: string;
-  city: string;
+  email: string;
+  phoneDisplay: string;
   whatsappPhone: string;
+  linkedinLabel: string;
+  city: string;
   agencyName: string;
   agencyUrl: string;
   heroMedia: HeroMediaConfig;
@@ -30,9 +33,11 @@ export const SITE_CONFIG: SiteConfig = {
   personalHandle: '@_ivofilipe',
   instagramUrl: 'https://www.instagram.com/ivodomkt',
   personalInstagramUrl: 'https://www.instagram.com/_ivofilipe',
+  email: 'ivodomkt@gmail.com',
+  phoneDisplay: '(71) 98658-9806',
+  whatsappPhone: '5571986589806',
+  linkedinLabel: 'Ivo Ventura',
   city: 'Salvador, BA',
-  // Substituir pelo número real do Ivo no formato DDI + DDD + número
-  whatsappPhone: '5571999999999',
   // Substituir pelo nome e link da sua empresa
   agencyName: 'Studio Digital',
   agencyUrl: '#contato',

@@ -81,6 +81,14 @@ export function AboutSection() {
               <p key={idx}>{text}</p>
             ))}
 
+            <blockquote className="ed-mission">{ABOUT_IVO.mission}</blockquote>
+
+            <div className="ed-clients" aria-label="Clientes e projetos selecionados">
+              {ABOUT_IVO.clients.map((client) => (
+                <span key={client}>{client}</span>
+              ))}
+            </div>
+
             <div className="ed-about-stats">
               {ABOUT_IVO.stats.map((stat) => (
                 <div key={stat.label}>

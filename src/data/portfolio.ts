@@ -14,6 +14,8 @@ export interface ServiceItem {
 export interface AboutProfile {
   headline: string;
   paragraphs: string[];
+  mission: string;
+  clients: string[];
   portraitUrl: string;
   portraitAlt: string;
   stats: Array<{ value: string; label: string }>;
@@ -75,17 +77,20 @@ export const SERVICES: ServiceItem[] = [
 ];
 
 export const ABOUT_IVO: AboutProfile = {
-  headline: 'Publicitário, baiano e obcecado por cada frame',
+  headline: 'Da concepção de roteiros à edição final',
   paragraphs: [
-    'Ivo Ventura (@ivodomkt) atua há 4 anos no mercado audiovisual em Salvador, BA. Unindo formação em Publicidade e Propaganda com domínio técnico de captação e pós-produção, entrega projetos que combinam estética de cinema com performance real.',
-    'Do ritmo intenso de festas e eventos corporativos à direção e finalização de campanhas para marcas como DASI e Garagem SSA, cada projeto é conduzido com pontualidade, direção clara e acabamento impecável.',
+    'Ivo Ventura (@ivodomkt) atua como videomaker, editor de vídeo e fotógrafo em Salvador, BA, valorizando tanto a direção criativa quanto a técnica para equilibrar estética, clareza de mensagem e impacto emocional.',
+    'Sua experiência reúne campanhas institucionais, lançamentos, marcas de moda, colégios, projetos culturais e conteúdos digitais virais — incluindo produções para o Colégio Perfil que ultrapassaram 1M de visualizações em 2023 e 720K em 2024.',
   ],
+  mission:
+    'Transformar ideias em narrativas audiovisuais autênticas, unindo estética criativa e estratégia digital para gerar impacto, conexão e relevância.',
+  clients: ['Colégio Perfil', 'DASI', 'Studio MiniLab', 'TAFC Finals 40', 'Garagem SSA'],
   portraitUrl: '/media/ivo-bonfim.jpg',
   portraitAlt: 'Ivo Ventura em Salvador, Bahia',
   stats: [
-    { value: '4 anos', label: 'De mercado audiovisual' },
-    { value: 'Salvador, BA', label: 'Presencial e edição remota' },
-    { value: '3 frentes', label: 'Vídeo, edição e fotografia' },
+    { value: '+1M', label: 'Views virais (2023)' },
+    { value: '+720K', label: 'Views virais (2024)' },
+    { value: '4 anos', label: 'Mercado audiovisual' },
   ],
 };
 
