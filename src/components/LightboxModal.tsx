@@ -4,18 +4,22 @@ import type { PortfolioItem } from '../data/portfolio';
 
 interface LightboxModalProps {
   item: PortfolioItem | null;
+  items: PortfolioItem[];
+  onSelectItem: (item: PortfolioItem) => void;
   onClose: () => void;
 }
 
 /**
- * Accessible Lightbox supporting Instagram Reels/Posts embeds, MP4 video, and photo galleries.
- * Manages focus trap, focus restoration, body scroll lock, and safe video/fullscreen keys.
+ * Accessible Lightbox supporting Instagram Reels/Posts embeds, MP4 video,
+ * and seamless prev/next navigation across all portfolio projects.
  */
-export function LightboxModal({ item, onClose }: LightboxModalProps) {
+export function LightboxModal({ item, items, onSelectItem, onClose }: LightboxModalProps) {
   const [mediaIndex, setMediaIndex] = useState(0);
   const cardRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  const projectIndex = item ? items.findIndex((p) => p.id === item.id) : -1;
 
   useEffect(() => {
     setMediaIndex(0);
@@ -62,10 +66,18 @@ export function LightboxModal({ item, onClose }: LightboxModalProps) {
 
       if (action === 'close') {
         onClose();
-      } else if (action === 'next' && item.media.length > 1) {
-        setMediaIndex((prev) => clampGalleryIndex(prev + 1, item.media.length));
-      } else if (action === 'prev' && item.media.length > 1) {
-        setMediaIndex((prev) => clampGalleryIndex(prev - 1, item.media.length));
+      } else if (action === 'next') {
+        if (item.media.length > 1) {
+          setMediaIndex((prev) => clampGalleryIndex(prev + 1, item.media.length));
+        } else if (items.length > 1 && projectIndex >= 0) {
+          onSelectItem(items[clampGalleryIndex(projectIndex + 1, items.length)]);
+        }
+      } else if (action === 'prev') {
+        if (item.media.length > 1) {
+          setMediaIndex((prev) => clampGalleryIndex(prev - 1, item.media.length));
+        } else if (items.length > 1 && projectIndex >= 0) {
+          onSelectItem(items[clampGalleryIndex(projectIndex - 1, items.length)]);
+        }
       }
     };
 
@@ -76,10 +88,10 @@ export function LightboxModal({ item, onClose }: LightboxModalProps) {
       document.body.style.overflow = prevOverflow;
       previousFocusRef.current?.focus();
     };
-  }, [item, onClose]);
+  }, [item, items, projectIndex, onSelectItem, onClose]);
 
   const currentAsset = item ? item.media[clampGalleryIndex(mediaIndex, item.media.length)] : null;
-  const hasMultiple = Boolean(item && item.media.length > 1);
+  const canSwitchProjects = items.length > 1 && projectIndex >= 0;
 
   return (
     <div
@@ -96,28 +108,19 @@ export function LightboxModal({ item, onClose }: LightboxModalProps) {
         <div ref={cardRef} className="modal-card">
           <div className="modal-head">
             <div>
-              <span className="mono" style={{ color: 'var(--accent)' }}>
-                {item.badge}
-              </span>
-              <h3 style={{ fontSize: 20, marginTop: 4 }}>{item.title}</h3>
+              <span className="rw-micro">{item.badge}</span>
+              <h3 style={{ fontSize: 18, marginTop: 4 }}>{item.title}</h3>
             </div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               <a
                 href={item.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-ghost"
-                style={{ padding: '8px 14px', minHeight: 38, fontSize: 12 }}
+                className="btn-ghost"
               >
                 Abrir no Instagram ↗
               </a>
-              <button
-                ref={closeBtnRef}
-                type="button"
-                className="btn btn-ghost"
-                style={{ padding: '8px 16px', minHeight: 38, fontSize: 13 }}
-                onClick={onClose}
-              >
+              <button ref={closeBtnRef} type="button" className="btn-ghost" onClick={onClose}>
                 Fechar (Esc)
               </button>
             </div>
@@ -146,30 +149,28 @@ export function LightboxModal({ item, onClose }: LightboxModalProps) {
             )}
           </div>
 
-          {hasMultiple ? (
+          {canSwitchProjects ? (
             <div className="modal-nav">
               <button
                 type="button"
-                className="btn btn-ghost"
-                style={{ padding: '8px 16px', minHeight: 38, fontSize: 13 }}
+                className="btn-ghost"
                 onClick={() =>
-                  setMediaIndex((prev) => clampGalleryIndex(prev - 1, item.media.length))
+                  onSelectItem(items[clampGalleryIndex(projectIndex - 1, items.length)])
                 }
               >
-                ← Anterior
+                ← Projeto anterior
               </button>
-              <span className="mono" style={{ color: 'var(--muted-light)' }}>
-                {mediaIndex + 1} / {item.media.length}
+              <span className="tl-mono">
+                {projectIndex + 1} / {items.length}
               </span>
               <button
                 type="button"
-                className="btn btn-ghost"
-                style={{ padding: '8px 16px', minHeight: 38, fontSize: 13 }}
+                className="btn-ghost"
                 onClick={() =>
-                  setMediaIndex((prev) => clampGalleryIndex(prev + 1, item.media.length))
+                  onSelectItem(items[clampGalleryIndex(projectIndex + 1, items.length)])
                 }
               >
-                Próxima →
+                Próximo projeto →
               </button>
             </div>
           ) : null}

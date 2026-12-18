@@ -8,32 +8,30 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface HeroDepthProps {
   onReplayIntro?: () => void;
+  onSelectProjectId?: (projectId: string) => void;
 }
 
 /**
- * 4 frames reais posicionados nas laterais inferiores (100% face-safe e title-safe:
- * ficam atrás do nome IVO VENTURA e abaixo da linha do título, nunca tampando o texto nem o rosto).
+ * 4 frames reais posicionados nas laterais inferiores (100% face-safe e title-safe),
+ * agora clicáveis para abrir o Reel correspondente direto no Lightbox.
  */
 const WING_FRAMES = [
-  { src: '/media/work/dasi.jpg', label: 'Campanha DASI', side: -1, xBase: -435, yBase: 105, depth: 0.85 },
-  { src: '/media/work/garagem.jpg', label: 'Garagem SSA', side: 1, xBase: 435, yBase: 115, depth: 0.85 },
-  { src: '/media/work/aftermovie.jpg', label: 'Aftermovie', side: -1, xBase: -305, yBase: 190, depth: 0.55 },
-  { src: '/media/work/tafc-drone.jpg', label: 'TAFC Drone', side: 1, xBase: 310, yBase: 195, depth: 0.55 },
+  { id: 'dasi-campanha', src: '/media/work/dasi.jpg', label: 'DASI', side: -1, xBase: -435, yBase: 105, depth: 0.85 },
+  { id: 'garagem-ssa', src: '/media/work/garagem.jpg', label: 'Garagem SSA', side: 1, xBase: 435, yBase: 115, depth: 0.85 },
+  { id: 'aftermovie-festa', src: '/media/work/aftermovie.jpg', label: 'Aftermovie', side: -1, xBase: -305, yBase: 190, depth: 0.55 },
+  { id: 'tafc-drone', src: '/media/work/tafc-drone.jpg', label: 'TAFC Drone', side: 1, xBase: 310, yBase: 195, depth: 0.55 },
 ];
 
 /**
- * Ato 1 — Hero Dimensional em Pôster (4 Planos Independentes no Scroll + Mouse):
- * Plano 0: Lente cinematográfica apontada para o usuário
- * Plano 1: Tipografia monumental "IVO VENTURA" passando POR TRÁS do recorte dele
- * Plano 2: Recorte PNG transparente do Ivo ancorado rente à base (bottom: 0)
- * Plano 3: Frames fotográficos laterais em profundidade de campo (face-safe)
+ * Ato 1 — Hero Dimensional em Pôster (4 Planos Independentes com continuidade para a Timeline).
  */
-export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
+export function HeroDepth({ onReplayIntro, onSelectProjectId }: HeroDepthProps) {
   const heroRef = useRef<HTMLElement>(null);
   const lensRef = useRef<HTMLDivElement>(null);
   const titlePlaneRef = useRef<HTMLDivElement>(null);
   const cutoutRef = useRef<HTMLImageElement>(null);
-  const wingRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const wingRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const scrollProgressRef = useRef(0);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -48,11 +46,22 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
-    // Scroll-driven separation of the 4 planes
     const ctx = gsap.context(() => {
+      if (heroRef.current) {
+        ScrollTrigger.create({
+          trigger: heroRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+          onUpdate: (self) => {
+            scrollProgressRef.current = self.progress;
+          },
+        });
+      }
       if (titlePlaneRef.current && heroRef.current) {
         gsap.to(titlePlaneRef.current, {
-          yPercent: -26,
+          yPercent: -30,
+          opacity: 0.35,
           ease: 'none',
           scrollTrigger: {
             trigger: heroRef.current,
@@ -67,28 +76,30 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
     const tick = (_time: number, deltaTime: number) => {
       const dt = Math.min(deltaTime / 1000, 0.05);
       elapsed += dt;
+      const sp = scrollProgressRef.current;
 
       pointer.x += (pointer.tx - pointer.x) * 0.055;
       pointer.y += (pointer.ty - pointer.y) * 0.055;
 
-      // Plano 0: Lente de cinema ao fundo
+      // Plano 0: Lente de cinema faz zoom óptico contínuo conforme rola para a Timeline
       if (lensRef.current) {
-        const breathe = 1.04 + Math.sin(elapsed * 0.45) * 0.012;
-        lensRef.current.style.transform = `translate3d(${-pointer.x * 20}px, ${-pointer.y * 12}px, 0) scale(${breathe})`;
+        const breathe = 1.04 + Math.sin(elapsed * 0.45) * 0.012 + sp * 0.14;
+        lensRef.current.style.transform = `translate3d(${-pointer.x * 20}px, ${-pointer.y * 12}px, 0) scale(${breathe.toFixed(4)})`;
       }
 
-      // Plano 2: Recorte ancorado na base (somente eixo X sutil)
+      // Plano 2: Recorte ancorado na base
       if (cutoutRef.current) {
         cutoutRef.current.style.transform = `translate3d(${pointer.x * 10}px, 0, 0)`;
       }
 
-      // Plano 3: Frames laterais com flutuação suave e parallax por profundidade
+      // Plano 3: Frames laterais abrem caminho suavemente para fora no scroll
       const scaleFactor = Math.min(1, window.innerWidth / 1280);
       wingRefs.current.forEach((node, i) => {
         if (!node) return;
         const f = WING_FRAMES[i];
         const floatY = Math.sin(elapsed * 0.8 + i * 1.4) * 10;
-        const x = f.xBase * scaleFactor + pointer.x * (24 * f.depth);
+        const spreadOut = f.side * sp * 90;
+        const x = f.xBase * scaleFactor + spreadOut + pointer.x * (24 * f.depth);
         const y = f.yBase + floatY + pointer.y * (14 * f.depth);
         const rotY = f.side * -10 + pointer.x * 6;
         node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateY(${rotY.toFixed(1)}deg)`;
@@ -108,7 +119,6 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
 
   return (
     <section ref={heroRef} className="poster-hero">
-      {/* Plano 0: Lente cinematográfica apontada para o usuário */}
       <div className="cin-lens-wrap" aria-hidden="true">
         <div
           ref={lensRef}
@@ -118,13 +128,11 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
         <div className="poster-lens-scrim" />
       </div>
 
-      {/* Viewfinder corners */}
       <div className="vf-corner vf-tl" aria-hidden="true" />
       <div className="vf-corner vf-tr" aria-hidden="true" />
       <div className="vf-corner vf-bl" aria-hidden="true" />
       <div className="vf-corner vf-br" aria-hidden="true" />
 
-      {/* Minimal Runway Nav */}
       <div className="wrap cin-hero-top">
         <header className="rw-nav">
           <a href="#" className="rw-brand">
@@ -167,34 +175,37 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
         </header>
       </div>
 
-      {/* Centro Dimensional: Plano 1 (Nome gigante atrás) + Plano 2 (Ivo ancorado na base) + Plano 3 (Frames laterais) */}
       <div className="poster-stage">
         <div className="poster-telemetry">
           <span className="cin-rec-dot" aria-hidden="true" />
           <span>SALVADOR, BA · f/1.4 · 24FPS · 4K</span>
         </div>
 
-        {/* Plano 1: Tipografia monumental passando POR TRÁS do recorte */}
+        {/* Plano 1: Tipografia monumental atrás do recorte */}
         <div ref={titlePlaneRef} className="poster-back-type" aria-hidden="true">
           <span>IVO VENTURA</span>
         </div>
 
-        {/* Plano 3: Frames fotográficos laterais (face-safe) */}
-        <div className="poster-wings" aria-hidden="true">
+        {/* Plano 3: Frames laterais clicáveis (face-safe e title-safe) */}
+        <div className="poster-wings">
           {WING_FRAMES.map((frame, i) => (
-            <div
-              key={frame.label}
+            <button
+              key={frame.id}
               ref={(el) => {
                 wingRefs.current[i] = el;
               }}
+              type="button"
               className={`poster-wing-card${frame.depth < 0.7 ? ' is-deep' : ''}`}
+              onClick={() => onSelectProjectId?.(frame.id)}
+              aria-label={`Assistir ${frame.label}`}
             >
-              <img src={frame.src} alt="" />
-            </div>
+              <img src={frame.src} alt={frame.label} />
+              <span className="poster-wing-label">{frame.label}</span>
+            </button>
           ))}
         </div>
 
-        {/* Plano 2: Recorte PNG do Ivo ancorado na base */}
+        {/* Plano 2: Recorte PNG ancorado na base */}
         <div className="poster-subject-wrap">
           <img
             ref={cutoutRef}
@@ -205,7 +216,6 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
         </div>
       </div>
 
-      {/* Rodapé do Pôster: H1 acessível + posicionamento + CTAs com preenchimento direcional */}
       <div className="poster-bottom-bar">
         <div className="wrap poster-bottom-inner">
           <div className="poster-copy">

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SERVICES, buildWhatsAppUrl } from '../data/portfolio';
@@ -6,8 +7,13 @@ import { SITE_CONFIG } from '../data/siteConfig';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const AUDIO_BARS = [
+  0.35, 0.72, 0.5, 0.9, 0.42, 0.65, 0.84, 0.3, 0.58, 0.95, 0.48, 0.76, 0.38, 0.62,
+  0.88, 0.44, 0.7, 0.52, 0.92, 0.36, 0.68, 0.8, 0.45, 0.6, 0.86, 0.4, 0.74, 0.5,
+];
+
 function formatTimecode(progress: number): string {
-  const totalFrames = Math.round(progress * 24 * 18); // 18s sequence at 24fps
+  const totalFrames = Math.round(progress * 24 * 18);
   const frames = totalFrames % 24;
   const totalSeconds = Math.floor(totalFrames / 24);
   const seconds = totalSeconds % 60;
@@ -16,20 +22,22 @@ function formatTimecode(progress: number): string {
   return `00:${pad(minutes)}:${pad(seconds)}:${pad(frames)}`;
 }
 
-/**
- * Ato 2 — O PICO (Signature Move):
- * Uma ilha de edição cinematográfica controlada pelo scroll do visitante (GSAP ScrollTrigger pin + scrub).
- * O playhead percorre as 3 faixas (Videomaker, Editor, Fotógrafo), atualizando o timecode ao vivo
- * e cortando a tela do monitor entre as 3 fotos reais de ação do Ivo.
- */
 interface ScrollStorySectionProps {
   onScrollTo?: (targetY: number) => void;
 }
 
+/**
+ * Ato 2 — O PICO (Signature Move):
+ * Ilha de edição controlada pelo scroll, clique ou arraste direto do playhead,
+ * com push-in contínuo no monitor e medidor de áudio A1 reativo à velocidade do scroll.
+ */
 export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const tracksRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [audioEnergy, setAudioEnergy] = useState(0.25);
+  const [scrubbing, setScrubbing] = useState(false);
   const triggerRef = useRef<ScrollTrigger | null>(null);
 
   useEffect(() => {
@@ -50,6 +58,8 @@ export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
           setProgress(self.progress);
           const idx = Math.min(2, Math.floor(self.progress * 3));
           setActiveIndex(idx);
+          const vel = Math.min(1, Math.abs(self.getVelocity()) / 1800);
+          setAudioEnergy(0.25 + vel * 0.75);
         },
       });
     }, sectionRef);
@@ -60,25 +70,49 @@ export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
     };
   }, []);
 
-  const jumpToClip = (index: number) => {
-    const targetProgress = (index + 0.18) / 3;
+  const scrubToProgress = (nextProgress: number, smooth = true) => {
+    const clamped = Math.max(0.01, Math.min(0.99, nextProgress));
     if (triggerRef.current && onScrollTo) {
       const targetScroll =
         triggerRef.current.start +
-        (triggerRef.current.end - triggerRef.current.start) * targetProgress;
-      onScrollTo(targetScroll);
+        (triggerRef.current.end - triggerRef.current.start) * clamped;
+      if (smooth) {
+        onScrollTo(targetScroll);
+      } else {
+        window.scrollTo({ top: targetScroll, behavior: 'auto' });
+      }
     } else {
-      setActiveIndex(index);
-      setProgress(targetProgress);
+      setProgress(clamped);
+      setActiveIndex(Math.min(2, Math.floor(clamped * 3)));
     }
   };
 
+  const jumpToClip = (index: number) => {
+    scrubToProgress((index + 0.18) / 3, true);
+  };
+
+  const handleTrackPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    e.preventDefault();
+    setScrubbing(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const rect = e.currentTarget.getBoundingClientRect();
+    scrubToProgress((e.clientX - rect.left) / rect.width, false);
+  };
+
+  const handleTrackPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!scrubbing || !tracksRef.current) return;
+    const rect = tracksRef.current.getBoundingClientRect();
+    scrubToProgress((e.clientX - rect.left) / rect.width, false);
+  };
+
   const activeService = SERVICES[activeIndex];
+  const clipLocalProgress = Math.max(0, Math.min(1, progress * 3 - activeIndex));
+  const monitorScale = 1 + clipLocalProgress * 0.065;
 
   return (
     <section id="timeline" ref={sectionRef} className="tl-section">
       <div className="wrap tl-shell">
-        {/* Top Bar of the Cinema Editing Suite */}
         <div className="tl-topbar">
           <div className="tl-topbar-left">
             <span className="cin-rec-dot" aria-hidden="true" />
@@ -90,16 +124,22 @@ export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
           <div className="tl-mono">24.00 FPS · 4K DCI</div>
         </div>
 
-        {/* Center Monitor + Inspector */}
         <div className="tl-workspace">
-          {/* Program Monitor */}
           <div className="tl-monitor">
             {SERVICES.map((service, idx) => (
               <div
                 key={service.id}
                 className={`tl-monitor-frame${activeIndex === idx ? ' is-active' : ''}`}
               >
-                <img src={service.photoUrl} alt={service.photoAlt} />
+                <img
+                  src={service.photoUrl}
+                  alt={service.photoAlt}
+                  style={
+                    activeIndex === idx
+                      ? { transform: `scale(${monitorScale.toFixed(4)})` }
+                      : undefined
+                  }
+                />
                 <div className="tl-monitor-hud">
                   <span>CAM A · {service.roleLabel.toUpperCase()}</span>
                   <span>CLIP 0{idx + 1} / 03</span>
@@ -108,7 +148,6 @@ export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
             ))}
           </div>
 
-          {/* Right Inspector Panel */}
           <div className="tl-inspector">
             <span className="tl-mono" style={{ color: 'var(--slate-cool)' }}>
               {activeService.roleLabel}
@@ -133,9 +172,19 @@ export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
           </div>
         </div>
 
-        {/* Bottom Interactive Multi-Track Timeline */}
-        <div className="tl-tracks-wrap">
-          <div className="tl-playhead" style={{ left: `${Math.min(99, Math.max(1, progress * 100))}%` }} aria-hidden="true">
+        <div
+          ref={tracksRef}
+          className="tl-tracks-wrap"
+          onPointerDown={handleTrackPointerDown}
+          onPointerMove={handleTrackPointerMove}
+          onPointerUp={() => setScrubbing(false)}
+          onPointerCancel={() => setScrubbing(false)}
+        >
+          <div
+            className="tl-playhead"
+            style={{ left: `${Math.min(99, Math.max(1, progress * 100))}%` }}
+            aria-hidden="true"
+          >
             <div className="tl-playhead-cap" />
           </div>
 
@@ -158,7 +207,20 @@ export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
 
           <div className="tl-track-row tl-track-audio" aria-hidden="true">
             <span className="tl-track-label">A1</span>
-            <div className="tl-waveform" />
+            <div className="tl-vu-bars">
+              {AUDIO_BARS.map((baseHeight, i) => {
+                const barPos = i / AUDIO_BARS.length;
+                const nearHead = Math.max(0, 1 - Math.abs(barPos - progress) * 5);
+                const heightScale = Math.min(1, baseHeight * (0.45 + audioEnergy * 0.55 + nearHead * 0.45));
+                return (
+                  <span
+                    key={i}
+                    className={`tl-vu-bar${barPos <= progress ? ' is-played' : ''}`}
+                    style={{ transform: `scaleY(${heightScale.toFixed(2)})` }}
+                  />
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

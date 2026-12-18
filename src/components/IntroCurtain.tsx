@@ -14,9 +14,8 @@ const PILLARS = [
 ];
 
 /**
- * Intro cinematográfica cadenciada (~4.2s):
- * Revela os 3 pilares reais um por vez com tempo de leitura,
- * fecha o obturador de 6 lâminas da câmera e abre revelando o Hero 3D.
+ * Intro cinematográfica cadenciada (~4.2s) com opção discreta de "Pular"
+ * e obturador óptico rotativo abrindo para o Hero.
  */
 export function IntroCurtain({ replayKey = 0 }: IntroCurtainProps) {
   const [phase, setPhase] = useState<IntroPhase>(() => {
@@ -37,7 +36,6 @@ export function IntroCurtain({ replayKey = 0 }: IntroCurtainProps) {
     const t1 = window.setTimeout(() => setVisiblePillars(1), 260);
     const t2 = window.setTimeout(() => setVisiblePillars(2), 1020);
     const t3 = window.setTimeout(() => setVisiblePillars(3), 1780);
-    // Segura os 3 pilares compostos antes do clique do obturador
     const t4 = window.setTimeout(() => setPhase('shutter-close'), 2950);
     const t5 = window.setTimeout(() => setPhase('shutter-open'), 3550);
     const t6 = window.setTimeout(() => setPhase('done'), 4250);
@@ -55,11 +53,20 @@ export function IntroCurtain({ replayKey = 0 }: IntroCurtainProps) {
   if (phase === 'done') return null;
 
   return (
-    <div className={`shutter-intro phase-${phase}`} aria-hidden="true">
+    <div className={`shutter-intro phase-${phase}`} role="presentation">
       <div className="intro-pillars-stage">
         <div className="intro-top-bar">
           <span>IVO VENTURA</span>
-          <span>REC ● 24FPS · f/1.4</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <span>REC ● 24FPS · f/1.4</span>
+            <button
+              type="button"
+              className="intro-skip-btn"
+              onClick={() => setPhase('done')}
+            >
+              Pular
+            </button>
+          </div>
         </div>
 
         <div className="intro-pillars-grid">
@@ -88,9 +95,8 @@ export function IntroCurtain({ replayKey = 0 }: IntroCurtainProps) {
         </div>
       </div>
 
-      {/* Obturador mecânico radial (6 lâminas + anel óptico) */}
-      <div className="camera-iris">
-        <svg className="iris-blades-svg" viewBox="0 0 200 200" aria-hidden="true">
+      <div className="camera-iris" aria-hidden="true">
+        <svg className="iris-blades-svg" viewBox="0 0 200 200">
           <g className="iris-blades-group" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" fill="none">
             <circle cx="100" cy="100" r="88" />
             <circle cx="100" cy="100" r="62" strokeDasharray="3 5" />

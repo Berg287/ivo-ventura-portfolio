@@ -10,6 +10,7 @@ import { ReelStripSection } from './components/ReelStripSection';
 import { PortfolioSection } from './components/PortfolioSection';
 import { LightboxModal } from './components/LightboxModal';
 import { FooterCta } from './components/FooterCta';
+import { PORTFOLIO_ITEMS } from './data/portfolio';
 import type { PortfolioItem } from './data/portfolio';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -19,7 +20,6 @@ export function App() {
   const [introReplayKey, setIntroReplayKey] = useState(0);
   const lenisRef = useRef<Lenis | null>(null);
 
-  // Single-clock Lenis smooth scroll synced to GSAP ticker (disabled under reduced motion)
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -53,18 +53,34 @@ export function App() {
     }
   }, []);
 
+  const handleSelectProjectId = useCallback((projectId: string) => {
+    const found = PORTFOLIO_ITEMS.find((p) => p.id === projectId);
+    if (found) setSelectedItem(found);
+  }, []);
+
   return (
     <>
+      <a href="#conteudo" className="skip-link">
+        Pular para o conteúdo
+      </a>
       <IntroCurtain replayKey={introReplayKey} />
-      <main>
-        <HeroDepth onReplayIntro={() => setIntroReplayKey((k) => k + 1)} />
+      <main id="conteudo">
+        <HeroDepth
+          onReplayIntro={() => setIntroReplayKey((k) => k + 1)}
+          onSelectProjectId={handleSelectProjectId}
+        />
         <ScrollStorySection onScrollTo={scrollToPosition} />
         <AboutSection />
         <ReelStripSection onSelectItem={setSelectedItem} />
         <PortfolioSection onSelectItem={setSelectedItem} />
       </main>
       <FooterCta />
-      <LightboxModal item={selectedItem} onClose={() => setSelectedItem(null)} />
+      <LightboxModal
+        item={selectedItem}
+        items={PORTFOLIO_ITEMS}
+        onSelectItem={setSelectedItem}
+        onClose={() => setSelectedItem(null)}
+      />
     </>
   );
 }

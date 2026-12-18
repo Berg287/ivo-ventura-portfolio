@@ -13,9 +13,11 @@ const TABS: Array<{ id: PortfolioCategory | 'all'; label: string }> = [
   { id: 'foto', label: 'Fotografia' },
 ];
 
+const FEATURED_IDS = new Set(['dasi-campanha', 'garagem-ssa']);
+
 /**
- * Arquivo completo do @ivodomkt com abas deslizantes usando clip-path (Emil Kowalski)
- * para transição perfeita de cor sem piscar.
+ * Arquivo completo do @ivodomkt em grid editorial assimétrico (Runway)
+ * com abas deslizantes usando clip-path (Emil Kowalski).
  */
 export function PortfolioSection({ onSelectItem }: PortfolioSectionProps) {
   const [activeCategory, setActiveCategory] = useState<PortfolioCategory | 'all'>('all');
@@ -36,7 +38,9 @@ export function PortfolioSection({ onSelectItem }: PortfolioSectionProps) {
 
       const leftPct = ((bRect.left - cRect.left) / cRect.width) * 100;
       const rightPct = ((cRect.right - bRect.right) / cRect.width) * 100;
-      setClipInset(`inset(0 ${Math.max(0, rightPct).toFixed(2)}% 0 ${Math.max(0, leftPct).toFixed(2)}% round 4px)`);
+      setClipInset(
+        `inset(0 ${Math.max(0, rightPct).toFixed(2)}% 0 ${Math.max(0, leftPct).toFixed(2)}% round 4px)`
+      );
     };
 
     updateClip();
@@ -58,7 +62,6 @@ export function PortfolioSection({ onSelectItem }: PortfolioSectionProps) {
             role="group"
             aria-label="Filtrar portfólio por categoria"
           >
-            {/* Base interactive tab buttons */}
             <div className="clip-tabs-row">
               {TABS.map((tab, idx) => (
                 <button
@@ -76,12 +79,7 @@ export function PortfolioSection({ onSelectItem }: PortfolioSectionProps) {
               ))}
             </div>
 
-            {/* Clipped active overlay (Emil Kowalski seamless color-transition pattern) */}
-            <div
-              className="clip-tabs-overlay"
-              style={{ clipPath: clipInset }}
-              aria-hidden="true"
-            >
+            <div className="clip-tabs-overlay" style={{ clipPath: clipInset }} aria-hidden="true">
               {TABS.map((tab) => (
                 <span key={tab.id} className="clip-tab-btn is-overlay">
                   {tab.label}
@@ -92,26 +90,29 @@ export function PortfolioSection({ onSelectItem }: PortfolioSectionProps) {
         </div>
 
         <div className="rw-grid">
-          {visibleItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="rw-card"
-              onClick={() => onSelectItem(item)}
-              aria-label={`Assistir ${item.title}`}
-            >
-              <div className="rw-card-media">
-                <img src={item.coverUrl} alt={item.title} loading="lazy" />
-                <span className="rw-card-play" aria-hidden="true">
-                  ▶
-                </span>
-              </div>
-              <div className="rw-card-info">
-                <span className="rw-micro">{item.badge}</span>
-                <h3>{item.title}</h3>
-              </div>
-            </button>
-          ))}
+          {visibleItems.map((item) => {
+            const isFeatured = activeCategory === 'all' && FEATURED_IDS.has(item.id);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`rw-card${isFeatured ? ' rw-card-featured' : ''}`}
+                onClick={() => onSelectItem(item)}
+                aria-label={`Assistir ${item.title}`}
+              >
+                <div className="rw-card-media">
+                  <img src={item.coverUrl} alt={item.title} loading="lazy" />
+                  <span className="rw-card-play" aria-hidden="true">
+                    ▶
+                  </span>
+                </div>
+                <div className="rw-card-info">
+                  <span className="rw-micro">{item.badge}</span>
+                  <h3>{item.title}</h3>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>

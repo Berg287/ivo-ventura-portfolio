@@ -45,6 +45,49 @@ body {
   outline-offset: 3px;
 }
 
+.skip-link {
+  position: fixed;
+  top: -64px;
+  left: 16px;
+  z-index: 500;
+  padding: 10px 16px;
+  border-radius: 4px;
+  background-color: var(--ink-white);
+  color: var(--ink-black);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 160ms var(--ease-out);
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+.intro-skip-btn {
+  background: transparent;
+  border: 1px solid var(--border-dark);
+  border-radius: 4px;
+  color: var(--ink-white);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), border-color 180ms ease;
+}
+
+.intro-skip-btn:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .intro-skip-btn:hover {
+    border-color: var(--ink-white);
+  }
+}
+
 /* =========================================
    INTRO: 3 PILLARS + ROTATING CAMERA IRIS (~4.2s)
    ========================================= */
@@ -559,7 +602,7 @@ body {
   white-space: nowrap;
 }
 
-/* Plano 3: Frames fotográficos nas laterais inferiores (atrás do título e do Ivo) */
+/* Plano 3: Frames fotográficos clicáveis nas laterais inferiores (atrás do título e do Ivo) */
 .poster-wings {
   position: absolute;
   inset: 0;
@@ -579,12 +622,16 @@ body {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.2);
   background-color: var(--surface-dark);
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
   will-change: transform;
+  transition: border-color 180ms ease, filter 220ms ease, opacity 220ms ease;
 }
 
 .poster-wing-card.is-deep {
-  opacity: 0.52;
-  filter: blur(1.4px);
+  opacity: 0.56;
+  filter: blur(1.2px);
 }
 
 .poster-wing-card img {
@@ -592,6 +639,34 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.poster-wing-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 6px 8px;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.88));
+  color: var(--ink-white);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .poster-wing-card:hover {
+    border-color: var(--ink-white);
+    opacity: 1;
+    filter: none;
+  }
+  .poster-wing-card:hover .poster-wing-label {
+    opacity: 1;
+  }
 }
 
 /* Plano 2: Ivo ancorado na base (bottom: 0) */
@@ -803,7 +878,7 @@ body {
   background-color: var(--surface-dark);
 }
 
-/* Multi-track Timeline with Live Playhead */
+/* Multi-track Timeline with Live Playhead & Drag Scrubbing */
 .tl-tracks-wrap {
   position: relative;
   border: 1px solid var(--border-dark);
@@ -814,6 +889,9 @@ body {
   flex-direction: column;
   gap: 10px;
   overflow: hidden;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
 }
 
 .tl-playhead {
@@ -891,19 +969,28 @@ body {
 }
 
 .tl-track-audio {
-  opacity: 0.55;
+  opacity: 0.9;
 }
 
-.tl-waveform {
-  height: 22px;
-  border-radius: 3px;
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.25) 0px,
-    rgba(255, 255, 255, 0.25) 2px,
-    transparent 2px,
-    transparent 6px
-  );
+.tl-vu-bars {
+  display: grid;
+  grid-template-columns: repeat(28, 1fr);
+  gap: 4px;
+  align-items: center;
+  height: 24px;
+}
+
+.tl-vu-bar {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.2);
+  transform-origin: center;
+  transition: transform 140ms var(--ease-out), background-color 180ms ease;
+}
+
+.tl-vu-bar.is-played {
+  background-color: rgba(255, 255, 255, 0.72);
 }
 
 /* =========================================
@@ -1270,6 +1357,10 @@ body {
   gap: 12px;
 }
 
+.rw-card-featured {
+  grid-column: span 2;
+}
+
 .rw-card-media {
   position: relative;
   width: 100%;
@@ -1278,6 +1369,10 @@ body {
   overflow: hidden;
   border: 1px solid var(--border-dark);
   background-color: var(--surface-dark);
+}
+
+.rw-card-featured .rw-card-media {
+  aspect-ratio: 16 / 11;
 }
 
 .rw-card-media img {
@@ -1385,10 +1480,18 @@ body {
 .modal-ig-iframe {
   width: 100%;
   height: 540px;
-  max-height: 66vh;
+  max-height: 62vh;
   border: none;
   border-radius: 6px;
   background-color: #ffffff;
+}
+
+.modal-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
 .btn-ghost {
@@ -1496,11 +1599,13 @@ body {
   .poster-wings { display: none; }
   .poster-subject-wrap { height: min(58vh, 460px); }
   .poster-back-type { top: 28%; }
-  .poster-back-type span { font-size: clamp(46px, 14vw, 88px); }
+  .poster-back-type span { font-size: clamp(42px, 11.5vw, 82px); }
   .tl-workspace,
   .ed-about-grid { grid-template-columns: 1fr; }
   .tl-monitor { min-height: 300px; }
   .tl-clips-grid { grid-template-columns: 1fr; }
+  .rw-card-featured { grid-column: span 1; }
+  .rw-card-featured .rw-card-media { aspect-ratio: 9 / 14; }
   .clip-tabs-wrap { max-width: 100%; overflow-x: auto; }
   .rw-strip-viewport { padding-left: 20px; overflow-x: auto; }
   .rw-strip-card { flex: 0 0 220px; }
