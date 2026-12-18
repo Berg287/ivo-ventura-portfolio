@@ -1262,7 +1262,7 @@ body {
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 720px) {
   .wrap { padding: 0 20px; }
   .rw-links { display: none; }
   .intro-pillars-grid {
