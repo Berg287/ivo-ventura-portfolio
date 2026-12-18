@@ -6,96 +6,153 @@ import { SITE_CONFIG } from '../data/siteConfig';
 
 gsap.registerPlugin(ScrollTrigger);
 
+function formatTimecode(progress: number): string {
+  const totalFrames = Math.round(progress * 24 * 18); // 18s sequence at 24fps
+  const frames = totalFrames % 24;
+  const totalSeconds = Math.floor(totalFrames / 24);
+  const seconds = totalSeconds % 60;
+  const minutes = Math.floor(totalSeconds / 60);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `00:${pad(minutes)}:${pad(seconds)}:${pad(frames)}`;
+}
+
 /**
- * Narrativa interativa controlada pelo scroll (GSAP ScrollTrigger):
- * À medida que o visitante rola pelos 3 pilares (Videomaker, Editor, Fotógrafo),
- * o palco visual fixo faz transição cinematográfica entre as 3 fotos reais do Ivo em ação.
+ * Ato 2 — O PICO (Signature Move):
+ * Uma ilha de edição cinematográfica controlada pelo scroll do visitante (GSAP ScrollTrigger pin + scrub).
+ * O playhead percorre as 3 faixas (Videomaker, Editor, Fotógrafo), atualizando o timecode ao vivo
+ * e cortando a tela do monitor entre as 3 fotos reais de ação do Ivo.
  */
 export function ScrollStorySection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [progress, setProgress] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
-  const stepRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
 
   useEffect(() => {
-    const triggers: ScrollTrigger[] = [];
+    const section = sectionRef.current;
+    if (!section) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.innerWidth <= 820) return;
 
-    stepRefs.current.forEach((stepEl, index) => {
-      if (!stepEl) return;
-      const trigger = ScrollTrigger.create({
-        trigger: stepEl,
-        start: 'top center',
-        end: 'bottom center',
-        onEnter: () => setActiveIndex(index),
-        onEnterBack: () => setActiveIndex(index),
+    const ctx = gsap.context(() => {
+      triggerRef.current = ScrollTrigger.create({
+        trigger: section,
+        start: 'top top',
+        end: '+=210%',
+        pin: true,
+        scrub: 0.4,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          setProgress(self.progress);
+          const idx = Math.min(2, Math.floor(self.progress * 3));
+          setActiveIndex(idx);
+        },
       });
-      triggers.push(trigger);
-    });
+    }, sectionRef);
 
     return () => {
-      triggers.forEach((t) => t.kill());
+      ctx.revert();
+      triggerRef.current = null;
     };
   }, []);
 
+  const jumpToClip = (index: number) => {
+    setActiveIndex(index);
+    setProgress((index + 0.15) / 3);
+    if (triggerRef.current) {
+      const targetScroll =
+        triggerRef.current.start +
+        (triggerRef.current.end - triggerRef.current.start) * ((index + 0.15) / 3);
+      window.scrollTo({ top: targetScroll, behavior: 'smooth' });
+    }
+  };
+
+  const activeService = SERVICES[activeIndex];
+
   return (
-    <section id="pilares" className="story-section">
-      <div className="wrap">
-        <div className="story-header">
-          <h2>Três frentes, um só padrão de entrega.</h2>
-          <p>
-            Da captação estabilizada no evento à finalização na timeline — cada etapa pensada para
-            transmitir autoridade e confiança para sua marca ou evento.
-          </p>
+    <section id="timeline" ref={sectionRef} className="tl-section">
+      <div className="wrap tl-shell">
+        {/* Top Bar of the Cinema Editing Suite */}
+        <div className="tl-topbar">
+          <div className="tl-topbar-left">
+            <span className="cin-rec-dot" aria-hidden="true" />
+            <span className="tl-mono">IVO_VENTURA_MASTER.PRPROJ</span>
+          </div>
+          <div className="tl-timecode" aria-live="off">
+            {formatTimecode(progress)}
+          </div>
+          <div className="tl-mono">24.00 FPS · 4K DCI</div>
         </div>
 
-        <div className="story-grid">
-          {/* Sticky visual frame that morphs across the 3 real action photos on scroll */}
-          <div className="story-visual-col">
-            <div className="story-sticky-frame">
-              {SERVICES.map((service, index) => (
-                <div
-                  key={service.id}
-                  className={`story-photo-layer${activeIndex === index ? ' is-active' : ''}`}
-                >
-                  <img src={service.photoUrl} alt={service.photoAlt} loading="lazy" />
-                  <div className="story-photo-tag">
-                    <span>{service.roleLabel}</span>
-                  </div>
+        {/* Center Monitor + Inspector */}
+        <div className="tl-workspace">
+          {/* Program Monitor */}
+          <div className="tl-monitor">
+            {SERVICES.map((service, idx) => (
+              <div
+                key={service.id}
+                className={`tl-monitor-frame${activeIndex === idx ? ' is-active' : ''}`}
+              >
+                <img src={service.photoUrl} alt={service.photoAlt} />
+                <div className="tl-monitor-hud">
+                  <span>CAM A · {service.roleLabel.toUpperCase()}</span>
+                  <span>CLIP 0{idx + 1} / 03</span>
                 </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Right Inspector Panel */}
+          <div className="tl-inspector">
+            <span className="tl-mono" style={{ color: 'var(--slate-cool)' }}>
+              {activeService.roleLabel}
+            </span>
+            <h2>{activeService.title}</h2>
+            <p className="tl-desc">{activeService.description}</p>
+
+            <ul className="tl-tags">
+              {activeService.highlights.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+
+            <a
+              href={buildWhatsAppUrl(SITE_CONFIG.whatsappPhone, activeService.whatsappTopic)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rw-btn-solid btn-wipe-dark"
+            >
+              <span>Orçar {activeService.title} →</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Bottom Interactive Multi-Track Timeline */}
+        <div className="tl-tracks-wrap">
+          <div className="tl-playhead" style={{ left: `${Math.min(99, Math.max(1, progress * 100))}%` }} aria-hidden="true">
+            <div className="tl-playhead-cap" />
+          </div>
+
+          <div className="tl-track-row">
+            <span className="tl-track-label">V1</span>
+            <div className="tl-clips-grid">
+              {SERVICES.map((service, idx) => (
+                <button
+                  key={service.id}
+                  type="button"
+                  className={`tl-clip${activeIndex === idx ? ' is-active' : ''}`}
+                  onClick={() => jumpToClip(idx)}
+                >
+                  <span className="tl-clip-num">0{idx + 1}</span>
+                  <span className="tl-clip-name">{service.roleLabel}</span>
+                </button>
               ))}
             </div>
           </div>
 
-          {/* Scrolling chapters */}
-          <div className="story-steps-col">
-            {SERVICES.map((service, index) => (
-              <div
-                key={service.id}
-                ref={(el) => {
-                  stepRefs.current[index] = el;
-                }}
-                className={`story-step${activeIndex === index ? ' is-active' : ''}`}
-                onMouseEnter={() => setActiveIndex(index)}
-              >
-                <span className="story-role">{service.roleLabel}</span>
-                <h3>{service.title}</h3>
-                <p>{service.description}</p>
-
-                <ul className="story-highlights">
-                  {service.highlights.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-
-                <a
-                  href={buildWhatsAppUrl(SITE_CONFIG.whatsappPhone, service.whatsappTopic)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rw-srv-link"
-                  aria-label={`Orçar ${service.title} no WhatsApp`}
-                >
-                  Solicitar orçamento →
-                </a>
-              </div>
-            ))}
+          <div className="tl-track-row tl-track-audio" aria-hidden="true">
+            <span className="tl-track-label">A1</span>
+            <div className="tl-waveform" />
           </div>
         </div>
       </div>

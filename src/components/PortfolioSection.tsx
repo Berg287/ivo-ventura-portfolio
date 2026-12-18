@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PORTFOLIO_ITEMS, filterPortfolio } from '../data/portfolio';
 import type { PortfolioCategory, PortfolioItem } from '../data/portfolio';
 
@@ -14,11 +14,36 @@ const TABS: Array<{ id: PortfolioCategory | 'all'; label: string }> = [
 ];
 
 /**
- * Runway-style photographic portfolio grid:
- * real @ivodomkt Reel thumbnails where the image IS the card.
+ * Arquivo completo do @ivodomkt com abas deslizantes usando clip-path (Emil Kowalski)
+ * para transição perfeita de cor sem piscar.
  */
 export function PortfolioSection({ onSelectItem }: PortfolioSectionProps) {
   const [activeCategory, setActiveCategory] = useState<PortfolioCategory | 'all'>('all');
+  const containerRef = useRef<HTMLDivElement>(null);
+  const btnRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [clipInset, setClipInset] = useState('inset(0 75% 0 0 round 4px)');
+
+  useEffect(() => {
+    const updateClip = () => {
+      const container = containerRef.current;
+      const idx = TABS.findIndex((t) => t.id === activeCategory);
+      const activeBtn = btnRefs.current[idx];
+      if (!container || !activeBtn) return;
+
+      const cRect = container.getBoundingClientRect();
+      const bRect = activeBtn.getBoundingClientRect();
+      if (cRect.width === 0) return;
+
+      const leftPct = ((bRect.left - cRect.left) / cRect.width) * 100;
+      const rightPct = ((cRect.right - bRect.right) / cRect.width) * 100;
+      setClipInset(`inset(0 ${Math.max(0, rightPct).toFixed(2)}% 0 ${Math.max(0, leftPct).toFixed(2)}% round 4px)`);
+    };
+
+    updateClip();
+    window.addEventListener('resize', updateClip);
+    return () => window.removeEventListener('resize', updateClip);
+  }, [activeCategory]);
+
   const visibleItems = filterPortfolio(PORTFOLIO_ITEMS, activeCategory);
 
   return (
@@ -26,18 +51,43 @@ export function PortfolioSection({ onSelectItem }: PortfolioSectionProps) {
       <div className="wrap">
         <div className="rw-portfolio-head">
           <h2>Arquivo completo.</h2>
-          <div className="rw-tabs" role="group" aria-label="Filtrar portfólio por categoria">
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                aria-pressed={activeCategory === tab.id}
-                className={`rw-tab${activeCategory === tab.id ? ' active' : ''}`}
-                onClick={() => setActiveCategory(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
+
+          <div
+            ref={containerRef}
+            className="clip-tabs-wrap"
+            role="group"
+            aria-label="Filtrar portfólio por categoria"
+          >
+            {/* Base interactive tab buttons */}
+            <div className="clip-tabs-row">
+              {TABS.map((tab, idx) => (
+                <button
+                  key={tab.id}
+                  ref={(el) => {
+                    btnRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  aria-pressed={activeCategory === tab.id}
+                  className="clip-tab-btn"
+                  onClick={() => setActiveCategory(tab.id)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Clipped active overlay (Emil Kowalski seamless color-transition pattern) */}
+            <div
+              className="clip-tabs-overlay"
+              style={{ clipPath: clipInset }}
+              aria-hidden="true"
+            >
+              {TABS.map((tab) => (
+                <span key={tab.id} className="clip-tab-btn is-overlay">
+                  {tab.label}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
 

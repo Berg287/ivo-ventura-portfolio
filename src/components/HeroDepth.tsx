@@ -1,30 +1,39 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SITE_CONFIG } from '../data/siteConfig';
 import { buildWhatsAppUrl } from '../data/portfolio';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface HeroDepthProps {
   onReplayIntro?: () => void;
 }
 
 /**
- * 6 frames reais orbitando em um anel largo e inclinado ao redor do tronco/ombros do Ivo.
- * Regra face-safe: nunca cruzam na frente do rosto dele (quando passam pela zona central,
- * ficam sempre na camada de fundo atrás do recorte).
+ * 4 frames reais distribuídos nas laterais externas do pôster (100% face-safe:
+ * nunca cruzam o centro/rosto do Ivo).
  */
-const ORBIT_FRAMES = [
-  { src: '/media/work/dasi.jpg', label: 'Campanha DASI', phase: 0.0, yBase: 10 },
-  { src: '/media/work/garagem.jpg', label: 'Garagem SSA', phase: 1.05, yBase: 75 },
-  { src: '/media/work/aftermovie.jpg', label: 'Aftermovie', phase: 2.1, yBase: -15 },
-  { src: '/media/work/tafc-drone.jpg', label: 'TAFC Drone', phase: 3.15, yBase: 95 },
-  { src: '/media/work/olodum.jpg', label: 'Pelourinho', phase: 4.2, yBase: 25 },
-  { src: '/media/ivo-fotografo.jpg', label: 'Fotografia', phase: 5.25, yBase: 65 },
+const WING_FRAMES = [
+  { src: '/media/work/dasi.jpg', label: 'Campanha DASI', side: -1, xBase: -390, yBase: -40, depth: 0.9 },
+  { src: '/media/work/garagem.jpg', label: 'Garagem SSA', side: 1, xBase: 390, yBase: -10, depth: 0.85 },
+  { src: '/media/work/aftermovie.jpg', label: 'Aftermovie', side: -1, xBase: -295, yBase: 120, depth: 0.6 },
+  { src: '/media/work/tafc-drone.jpg', label: 'TAFC Drone', side: 1, xBase: 300, yBase: 135, depth: 0.65 },
 ];
 
+/**
+ * Ato 1 — Hero Dimensional em Pôster (4 Planos Independentes no Scroll + Mouse):
+ * Plano 0: Lente cinematográfica apontada para o usuário
+ * Plano 1: Tipografia monumental "IVO VENTURA" passando POR TRÁS do recorte dele
+ * Plano 2: Recorte PNG transparente do Ivo ancorado rente à base (bottom: 0)
+ * Plano 3: Frames fotográficos laterais em profundidade de campo (face-safe)
+ */
 export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
+  const heroRef = useRef<HTMLElement>(null);
   const lensRef = useRef<HTMLDivElement>(null);
+  const titlePlaneRef = useRef<HTMLDivElement>(null);
   const cutoutRef = useRef<HTMLImageElement>(null);
-  const orbitRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const wingRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -39,6 +48,22 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
+    // Scroll-driven separation of the 4 planes
+    const ctx = gsap.context(() => {
+      if (titlePlaneRef.current && heroRef.current) {
+        gsap.to(titlePlaneRef.current, {
+          yPercent: -26,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+    }, heroRef);
+
     const tick = (_time: number, deltaTime: number) => {
       const dt = Math.min(deltaTime / 1000, 0.05);
       elapsed += dt;
@@ -46,46 +71,27 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
       pointer.x += (pointer.tx - pointer.x) * 0.055;
       pointer.y += (pointer.ty - pointer.y) * 0.055;
 
-      // 1. Lente cinematográfica ao fundo com parallax profundo
+      // Plano 0: Lente de cinema ao fundo
       if (lensRef.current) {
         const breathe = 1.04 + Math.sin(elapsed * 0.45) * 0.012;
         lensRef.current.style.transform = `translate3d(${-pointer.x * 20}px, ${-pointer.y * 12}px, 0) scale(${breathe})`;
       }
 
-      // 2. Ivo ancorado na base (somente deslocamento horizontal sutil para nunca "voar")
+      // Plano 2: Recorte ancorado na base (somente eixo X sutil)
       if (cutoutRef.current) {
         cutoutRef.current.style.transform = `translate3d(${pointer.x * 10}px, 0, 0)`;
       }
 
-      // 3. Órbita 3D face-safe: anel amplo ao redor da silhueta, sempre atrás na zona do rosto/centro
-      const isCompact = window.innerWidth < 960;
-      const radiusX = isCompact ? 150 : 255;
-      const radiusZ = 160;
-
-      orbitRefs.current.forEach((node, i) => {
+      // Plano 3: Frames laterais com flutuação suave e parallax por profundidade
+      const scaleFactor = Math.min(1, window.innerWidth / 1280);
+      wingRefs.current.forEach((node, i) => {
         if (!node) return;
-        const frame = ORBIT_FRAMES[i];
-        const angle = frame.phase + elapsed * 0.26 + pointer.x * 0.24;
-
-        const x = Math.cos(angle) * radiusX + pointer.x * 14;
-        const z = Math.sin(angle) * radiusZ;
-        // Inclinação da órbita mantém os frames na altura do tronco/ombros, longe da cabeça
-        const y = frame.yBase + Math.sin(angle) * 28 + pointer.y * 8;
-
-        const depthNorm = (z + radiusZ) / (radiusZ * 2); // 0 = fundo, 1 = frente
-        const isInCenterSilhouette = Math.abs(x) < (isCompact ? 95 : 145);
-
-        // Face-safe: só fica na frente do Ivo nas laterais externas e abaixo do rosto; no centro vai sempre atrás
-        const inFront = z > 30 && !isInCenterSilhouette && y > 35;
-
-        const scale = 0.66 + depthNorm * 0.36;
-        const opacity = inFront ? 0.92 : 0.28 + depthNorm * 0.42;
-        const blur = inFront ? 0 : Math.max(0.8, (1 - depthNorm) * 3.8);
-
-        node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-        node.style.opacity = opacity.toFixed(3);
-        node.style.zIndex = inFront ? '14' : '4';
-        node.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : 'none';
+        const f = WING_FRAMES[i];
+        const floatY = Math.sin(elapsed * 0.8 + i * 1.4) * 10;
+        const x = f.xBase * scaleFactor + pointer.x * (24 * f.depth);
+        const y = f.yBase + floatY + pointer.y * (14 * f.depth);
+        const rotY = f.side * -10 + pointer.x * 6;
+        node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateY(${rotY.toFixed(1)}deg)`;
       });
     };
 
@@ -94,21 +100,22 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
     return () => {
       gsap.ticker.remove(tick);
       window.removeEventListener('pointermove', onPointerMove);
+      ctx.revert();
     };
   }, []);
 
   const { brandName, handle, whatsappPhone, heroMedia } = SITE_CONFIG;
 
   return (
-    <section className="cin-hero">
-      {/* Lente de cinema ao fundo + vinheta + grain */}
+    <section ref={heroRef} className="poster-hero">
+      {/* Plano 0: Lente cinematográfica apontada para o usuário */}
       <div className="cin-lens-wrap" aria-hidden="true">
         <div
           ref={lensRef}
-          className="cin-lens-bg"
+          className="cin-lens-bg poster-lens-center"
           style={{ backgroundImage: `url('${heroMedia.cinemaLensUrl}')` }}
         />
-        <div className="cin-lens-scrim" />
+        <div className="poster-lens-scrim" />
         <div className="cin-film-grain" />
       </div>
 
@@ -118,16 +125,25 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
       <div className="vf-corner vf-bl" aria-hidden="true" />
       <div className="vf-corner vf-br" aria-hidden="true" />
 
+      {/* Minimal Runway Nav */}
       <div className="wrap cin-hero-top">
         <header className="rw-nav">
           <a href="#" className="rw-brand">
             {brandName} <span className="rw-handle">{handle}</span>
           </a>
           <nav className="rw-links" aria-label="Navegação principal">
-            <a href="#pilares">Especialidades</a>
-            <a href="#reel">Showreel</a>
-            <a href="#sobre">Sobre</a>
-            <a href="#portfolio">Portfólio</a>
+            <a href="#timeline" className="emil-link">
+              <span>Timeline</span>
+            </a>
+            <a href="#sobre" className="emil-link">
+              <span>Sobre</span>
+            </a>
+            <a href="#reel" className="emil-link">
+              <span>Showreel</span>
+            </a>
+            <a href="#portfolio" className="emil-link">
+              <span>Portfólio</span>
+            </a>
           </nav>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             {onReplayIntro ? (
@@ -144,72 +160,78 @@ export function HeroDepth({ onReplayIntro }: HeroDepthProps) {
               href={buildWhatsAppUrl(whatsappPhone)}
               target="_blank"
               rel="noopener noreferrer"
-              className="rw-pill-btn"
+              className="rw-pill-btn btn-wipe"
             >
-              Orçamento
+              <span>Orçamento</span>
             </a>
           </div>
         </header>
       </div>
 
-      <div className="wrap cin-hero-stage">
-        <div className="cin-hero-copy">
-          <div className="cin-telemetry">
-            <span className="cin-rec-dot" aria-hidden="true" />
-            <span>SALVADOR, BA · f/1.4 · 24FPS · 4K</span>
+      {/* Centro Dimensional: Plano 1 (Nome gigante atrás) + Plano 2 (Ivo ancorado na base) + Plano 3 (Frames laterais) */}
+      <div className="poster-stage">
+        <div className="poster-telemetry">
+          <span className="cin-rec-dot" aria-hidden="true" />
+          <span>SALVADOR, BA · f/1.4 · 24FPS · 4K</span>
+        </div>
+
+        {/* Plano 1: Tipografia monumental passando POR TRÁS do recorte */}
+        <div ref={titlePlaneRef} className="poster-back-type" aria-hidden="true">
+          <span>IVO VENTURA</span>
+        </div>
+
+        {/* Plano 3: Frames fotográficos laterais (face-safe) */}
+        <div className="poster-wings" aria-hidden="true">
+          {WING_FRAMES.map((frame, i) => (
+            <div
+              key={frame.label}
+              ref={(el) => {
+                wingRefs.current[i] = el;
+              }}
+              className={`poster-wing-card${frame.depth < 0.7 ? ' is-deep' : ''}`}
+            >
+              <img src={frame.src} alt="" />
+            </div>
+          ))}
+        </div>
+
+        {/* Plano 2: Recorte PNG do Ivo ancorado na base */}
+        <div className="poster-subject-wrap">
+          <div className="cin-rim-glow" aria-hidden="true" />
+          <img
+            ref={cutoutRef}
+            src={heroMedia.cutoutUrl}
+            alt="Ivo Ventura, videomaker, editor de vídeo e fotógrafo em Salvador"
+            className="poster-ivo-cutout"
+          />
+        </div>
+      </div>
+
+      {/* Rodapé do Pôster: H1 acessível + posicionamento + CTAs com preenchimento direcional */}
+      <div className="poster-bottom-bar">
+        <div className="wrap poster-bottom-inner">
+          <div className="poster-copy">
+            <h1>Videomaker, editor de vídeo e fotógrafo.</h1>
+            <p>
+              4 anos em Salvador, BA transformando festas, eventos corporativos e marcas em
+              imagens de cinema.
+            </p>
           </div>
-          <h1>
-            Imagem de cinema,
-            <br />
-            <span className="rw-muted-line">ritmo que prende.</span>
-          </h1>
-          <p className="rw-lead">
-            Ivo Ventura une 4 anos de mercado e visão publicitária na cobertura de festas,
-            eventos corporativos, edição de vídeo e fotografia profissional.
-          </p>
           <div className="rw-hero-actions">
             <a
               href={buildWhatsAppUrl(whatsappPhone)}
               target="_blank"
               rel="noopener noreferrer"
-              className="rw-btn-solid"
+              className="rw-btn-solid btn-wipe-dark"
             >
-              Pedir orçamento no WhatsApp →
+              <span>Pedir orçamento no WhatsApp →</span>
             </a>
-            <a href="#portfolio" className="rw-btn-outline">
-              Explorar portfólio
+            <a href="#portfolio" className="rw-btn-outline btn-wipe">
+              <span>Ver portfólio</span>
             </a>
           </div>
         </div>
-
-        {/* Palco 3D ancorado na base: Ivo nunca flutua e o rosto fica 100% livre */}
-        <div className="cin-orbit-stage">
-          <div className="cin-rim-glow" aria-hidden="true" />
-
-          {ORBIT_FRAMES.map((frame, i) => (
-            <div
-              key={frame.label}
-              ref={(el) => {
-                orbitRefs.current[i] = el;
-              }}
-              className="cin-orbit-card"
-              aria-hidden="true"
-            >
-              <img src={frame.src} alt="" />
-            </div>
-          ))}
-
-          <img
-            ref={cutoutRef}
-            src={heroMedia.cutoutUrl}
-            alt="Ivo Ventura, videomaker, editor de vídeo e fotógrafo em Salvador"
-            className="cin-ivo-cutout"
-          />
-        </div>
       </div>
-
-      {/* Vinheta suave na base do Hero para assentar o recorte sem corte seco */}
-      <div className="cin-bottom-fade" aria-hidden="true" />
     </section>
   );
 }

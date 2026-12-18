@@ -5,9 +5,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { IntroCurtain } from './components/IntroCurtain';
 import { HeroDepth } from './components/HeroDepth';
 import { ScrollStorySection } from './components/ScrollStorySection';
-import { ReelStripSection } from './components/ReelStripSection';
 import { AboutSection } from './components/AboutSection';
-import { BeforeAfterSection } from './components/BeforeAfterSection';
+import { ReelStripSection } from './components/ReelStripSection';
 import { PortfolioSection } from './components/PortfolioSection';
 import { LightboxModal } from './components/LightboxModal';
 import { FooterCta } from './components/FooterCta';
@@ -49,9 +48,8 @@ export function App() {
       <main>
         <HeroDepth onReplayIntro={() => setIntroReplayKey((k) => k + 1)} />
         <ScrollStorySection />
-        <ReelStripSection onSelectItem={setSelectedItem} />
         <AboutSection />
-        <BeforeAfterSection />
+        <ReelStripSection onSelectItem={setSelectedItem} />
         <PortfolioSection onSelectItem={setSelectedItem} />
       </main>
       <FooterCta />
