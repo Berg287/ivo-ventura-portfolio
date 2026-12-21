@@ -74,9 +74,11 @@ export function HeroDepth({ onReplayIntro, onSelectProjectId }: HeroDepthProps) 
     }, heroRef);
 
     const tick = (_time: number, deltaTime: number) => {
+      const sp = scrollProgressRef.current;
+      if (sp >= 1) return;
+
       const dt = Math.min(deltaTime / 1000, 0.05);
       elapsed += dt;
-      const sp = scrollProgressRef.current;
 
       pointer.x += (pointer.tx - pointer.x) * 0.055;
       pointer.y += (pointer.ty - pointer.y) * 0.055;

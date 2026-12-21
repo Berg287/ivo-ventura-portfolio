@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -29,16 +29,61 @@ interface ScrollStorySectionProps {
 /**
  * Ato 2 — O PICO (Signature Move):
  * Ilha de edição controlada pelo scroll, clique ou arraste direto do playhead,
- * com push-in contínuo no monitor e medidor de áudio A1 reativo à velocidade do scroll.
+ * com atualização direta via DOM refs (zero re-render React por frame durante scroll).
  */
 export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const tracksRef = useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = useState(0);
+  const timecodeRef = useRef<HTMLDivElement>(null);
+  const playheadRef = useRef<HTMLDivElement>(null);
+  const monitorImgRefs = useRef<Array<HTMLImageElement | null>>([]);
+  const barRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const activeIndexRef = useRef(0);
+
   const [activeIndex, setActiveIndex] = useState(0);
-  const [audioEnergy, setAudioEnergy] = useState(0.25);
   const [scrubbing, setScrubbing] = useState(false);
   const triggerRef = useRef<ScrollTrigger | null>(null);
+
+  const paintTimelineFrame = useCallback((p: number, velocity = 0) => {
+    const clamped = Math.max(0, Math.min(1, p));
+    const idx = Math.min(2, Math.floor(clamped * 3));
+
+    if (idx !== activeIndexRef.current) {
+      activeIndexRef.current = idx;
+      setActiveIndex(idx);
+    }
+
+    if (timecodeRef.current) {
+      timecodeRef.current.textContent = formatTimecode(clamped);
+    }
+
+    if (playheadRef.current) {
+      const pct = Math.min(99, Math.max(1, clamped * 100));
+      playheadRef.current.style.left = `${pct.toFixed(2)}%`;
+    }
+
+    const clipLocal = Math.max(0, Math.min(1, clamped * 3 - idx));
+    const monitorScale = 1 + clipLocal * 0.065;
+    monitorImgRefs.current.forEach((img, i) => {
+      if (!img) return;
+      img.style.transform = i === idx ? `scale(${monitorScale.toFixed(4)})` : 'scale(1)';
+    });
+
+    const audioEnergy = 0.25 + Math.min(1, Math.abs(velocity) / 1800) * 0.75;
+    barRefs.current.forEach((bar, i) => {
+      if (!bar) return;
+      const baseHeight = AUDIO_BARS[i];
+      const barPos = i / AUDIO_BARS.length;
+      const nearHead = Math.max(0, 1 - Math.abs(barPos - clamped) * 5);
+      const heightScale = Math.min(1, baseHeight * (0.45 + audioEnergy * 0.55 + nearHead * 0.45));
+      bar.style.transform = `scaleY(${heightScale.toFixed(2)})`;
+      bar.classList.toggle('is-played', barPos <= clamped);
+    });
+  }, []);
+
+  useEffect(() => {
+    paintTimelineFrame(0, 0);
+  }, [paintTimelineFrame]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -47,43 +92,29 @@ export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
 
     const mm = gsap.matchMedia();
 
-    mm.add('(min-width: 721px)', () => {
-      triggerRef.current = ScrollTrigger.create({
+    const makeTrigger = (endDistance: string) =>
+      ScrollTrigger.create({
+        id: 'timeline-pin',
         trigger: section,
         start: 'top top',
-        end: '+=210%',
+        end: endDistance,
         pin: true,
         scrub: 0.4,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
-          setProgress(self.progress);
-          const idx = Math.min(2, Math.floor(self.progress * 3));
-          setActiveIndex(idx);
-          const vel = Math.min(1, Math.abs(self.getVelocity()) / 1800);
-          setAudioEnergy(0.25 + vel * 0.75);
+          paintTimelineFrame(self.progress, self.getVelocity());
         },
       });
+
+    mm.add('(min-width: 721px)', () => {
+      triggerRef.current = makeTrigger('+=210%');
       return () => {
         triggerRef.current = null;
       };
     });
 
     mm.add('(max-width: 720px)', () => {
-      triggerRef.current = ScrollTrigger.create({
-        trigger: section,
-        start: 'top top',
-        end: '+=160%',
-        pin: true,
-        scrub: 0.4,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          setProgress(self.progress);
-          const idx = Math.min(2, Math.floor(self.progress * 3));
-          setActiveIndex(idx);
-          const vel = Math.min(1, Math.abs(self.getVelocity()) / 1800);
-          setAudioEnergy(0.25 + vel * 0.75);
-        },
-      });
+      triggerRef.current = makeTrigger('+=160%');
       return () => {
         triggerRef.current = null;
       };
@@ -93,7 +124,7 @@ export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
       mm.revert();
       triggerRef.current = null;
     };
-  }, []);
+  }, [paintTimelineFrame]);
 
   const scrubToProgress = (nextProgress: number, smooth = true) => {
     const clamped = Math.max(0.01, Math.min(0.99, nextProgress));
@@ -107,8 +138,7 @@ export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
         window.scrollTo({ top: targetScroll, behavior: 'auto' });
       }
     } else {
-      setProgress(clamped);
-      setActiveIndex(Math.min(2, Math.floor(clamped * 3)));
+      paintTimelineFrame(clamped, 0);
     }
   };
 
@@ -132,8 +162,6 @@ export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
   };
 
   const activeService = SERVICES[activeIndex];
-  const clipLocalProgress = Math.max(0, Math.min(1, progress * 3 - activeIndex));
-  const monitorScale = 1 + clipLocalProgress * 0.065;
 
   return (
     <section id="timeline" ref={sectionRef} className="tl-section">
@@ -143,8 +171,8 @@ export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
             <span className="cin-rec-dot" aria-hidden="true" />
             <span className="tl-mono">IVO_VENTURA_MASTER.PRPROJ</span>
           </div>
-          <div className="tl-timecode" aria-live="off">
-            {formatTimecode(progress)}
+          <div ref={timecodeRef} className="tl-timecode" aria-live="off">
+            00:00:00:00
           </div>
           <div className="tl-mono">24.00 FPS · 4K DCI</div>
         </div>
@@ -157,13 +185,11 @@ export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
                 className={`tl-monitor-frame${activeIndex === idx ? ' is-active' : ''}`}
               >
                 <img
+                  ref={(el) => {
+                    monitorImgRefs.current[idx] = el;
+                  }}
                   src={service.photoUrl}
                   alt={service.photoAlt}
-                  style={
-                    activeIndex === idx
-                      ? { transform: `scale(${monitorScale.toFixed(4)})` }
-                      : undefined
-                  }
                 />
                 <div className="tl-monitor-hud">
                   <span>CAM A · {service.roleLabel.toUpperCase()}</span>
@@ -205,11 +231,7 @@ export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
           onPointerUp={() => setScrubbing(false)}
           onPointerCancel={() => setScrubbing(false)}
         >
-          <div
-            className="tl-playhead"
-            style={{ left: `${Math.min(99, Math.max(1, progress * 100))}%` }}
-            aria-hidden="true"
-          >
+          <div ref={playheadRef} className="tl-playhead" style={{ left: '1%' }} aria-hidden="true">
             <div className="tl-playhead-cap" />
           </div>
 
@@ -233,18 +255,16 @@ export function ScrollStorySection({ onScrollTo }: ScrollStorySectionProps) {
           <div className="tl-track-row tl-track-audio" aria-hidden="true">
             <span className="tl-track-label">A1</span>
             <div className="tl-vu-bars">
-              {AUDIO_BARS.map((baseHeight, i) => {
-                const barPos = i / AUDIO_BARS.length;
-                const nearHead = Math.max(0, 1 - Math.abs(barPos - progress) * 5);
-                const heightScale = Math.min(1, baseHeight * (0.45 + audioEnergy * 0.55 + nearHead * 0.45));
-                return (
-                  <span
-                    key={i}
-                    className={`tl-vu-bar${barPos <= progress ? ' is-played' : ''}`}
-                    style={{ transform: `scaleY(${heightScale.toFixed(2)})` }}
-                  />
-                );
-              })}
+              {AUDIO_BARS.map((baseHeight, i) => (
+                <span
+                  key={i}
+                  ref={(el) => {
+                    barRefs.current[i] = el;
+                  }}
+                  className="tl-vu-bar"
+                  style={{ transform: `scaleY(${(baseHeight * 0.55).toFixed(2)})` }}
+                />
+              ))}
             </div>
           </div>
         </div>

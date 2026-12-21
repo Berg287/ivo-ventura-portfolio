@@ -61,6 +61,28 @@ export function App() {
       gsap.ticker.lagSmoothing(0);
     }
 
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const smoothScrollToY = (targetY: number) => {
+      const clampedY = Math.max(0, Math.round(targetY));
+      const distance = Math.abs(clampedY - window.scrollY);
+      const duration = Math.min(1.65, Math.max(0.75, distance / 2400));
+
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(clampedY, {
+          duration,
+          easing: easeInOutCubic,
+          force: true,
+        });
+      } else {
+        window.scrollTo({
+          top: clampedY,
+          behavior: prefersReduced ? 'auto' : 'smooth',
+        });
+      }
+    };
+
     const handleAnchorClick = (e: MouseEvent) => {
       const anchor = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
       if (!anchor) return;
@@ -69,14 +91,7 @@ export function App() {
 
       if (hash === '#') {
         e.preventDefault();
-        if (lenisRef.current) {
-          lenisRef.current.scrollTo(0, {
-            duration: 1.15,
-            easing: (t) => 1 - Math.pow(1 - t, 4),
-          });
-        } else {
-          window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
-        }
+        smoothScrollToY(0);
         return;
       }
 
@@ -84,14 +99,17 @@ export function App() {
       if (!targetEl) return;
 
       e.preventDefault();
-      if (lenisRef.current) {
-        lenisRef.current.scrollTo(targetEl, {
-          duration: 1.2,
-          easing: (t) => 1 - Math.pow(1 - t, 4),
-        });
-      } else {
-        targetEl.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+
+      // Para seções pinadas pelo GSAP (#timeline), usa o start exato do ScrollTrigger
+      let targetY = targetEl.getBoundingClientRect().top + window.scrollY;
+      if (hash === '#timeline') {
+        const pinTrigger = ScrollTrigger.getById('timeline-pin');
+        if (pinTrigger) {
+          targetY = pinTrigger.start;
+        }
       }
+
+      smoothScrollToY(targetY);
       window.history.pushState(null, '', hash);
     };
 
