@@ -127,7 +127,17 @@ export function LightboxModal({ item, items, onSelectItem, onClose }: LightboxMo
           </div>
 
           <div className="modal-media-wrap">
-            {currentAsset.type === 'instagram' ? (
+            {item.videoUrl ? (
+              <video
+                key={item.videoUrl}
+                src={item.videoUrl}
+                poster={item.coverUrl}
+                controls
+                autoPlay
+                playsInline
+                className="modal-native-video"
+              />
+            ) : currentAsset.type === 'instagram' ? (
               <iframe
                 key={currentAsset.src}
                 src={currentAsset.src}
@@ -142,7 +152,9 @@ export function LightboxModal({ item, items, onSelectItem, onClose }: LightboxMo
                 src={currentAsset.src}
                 poster={currentAsset.poster}
                 controls
+                autoPlay
                 playsInline
+                className="modal-native-video"
               />
             ) : (
               <img src={currentAsset.src} alt={currentAsset.alt} />

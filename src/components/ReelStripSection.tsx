@@ -1,20 +1,20 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { PORTFOLIO_ITEMS } from '../data/portfolio';
 import type { PortfolioItem } from '../data/portfolio';
 
 gsap.registerPlugin(ScrollTrigger);
 
 interface ReelStripSectionProps {
+  items: PortfolioItem[];
   onSelectItem: (item: PortfolioItem) => void;
 }
 
 /**
- * Signature Awwwards moment: scroll-scrubbed horizontal cinema strip
- * showcasing real @ivodomkt Reel frames driven by GSAP ScrollTrigger.
+ * Faixa horizontal controlada pelo scroll exibindo os frames reais do @ivodomkt
+ * sempre ordenados da postagem mais recente para a mais antiga.
  */
-export function ReelStripSection({ onSelectItem }: ReelStripSectionProps) {
+export function ReelStripSection({ items, onSelectItem }: ReelStripSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
@@ -41,18 +41,21 @@ export function ReelStripSection({ onSelectItem }: ReelStripSectionProps) {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [items.length]);
 
   return (
     <section id="reel" ref={sectionRef} className="rw-strip-section">
       <div className="wrap rw-strip-head">
         <h2>Frames reais do @ivodomkt</h2>
-        <p>Role para percorrer os projetos ou clique em qualquer frame para assistir ao Reel.</p>
+        <p>
+          Ordenados da publicação mais recente para a mais antiga. Role para percorrer ou clique
+          para assistir.
+        </p>
       </div>
 
       <div className="rw-strip-viewport">
         <div ref={trackRef} className="rw-strip-track">
-          {PORTFOLIO_ITEMS.map((item) => (
+          {items.map((item) => (
             <button
               key={item.id}
               type="button"
@@ -60,7 +63,19 @@ export function ReelStripSection({ onSelectItem }: ReelStripSectionProps) {
               onClick={() => onSelectItem(item)}
               aria-label={`Assistir ${item.title}`}
             >
-              <img src={item.coverUrl} alt={item.title} loading="lazy" />
+              {item.videoUrl ? (
+                <video
+                  src={item.videoUrl}
+                  poster={item.coverUrl}
+                  muted
+                  loop
+                  playsInline
+                  autoPlay
+                  preload="metadata"
+                />
+              ) : (
+                <img src={item.coverUrl} alt={item.title} loading="lazy" />
+              )}
               <div className="rw-strip-overlay">
                 <span className="rw-micro">{item.badge}</span>
                 <span className="rw-strip-title">{item.title}</span>

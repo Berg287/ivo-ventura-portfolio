@@ -1,0 +1,44 @@
+name: Sync Instagram Feed (@ivodomkt)
+
+on:
+  schedule:
+    # Roda automaticamente a cada 6 horas
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch latest @ivodomkt posts (newest first)
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$INSTAGRAM_ACCESS_TOKEN" ]; then
+            echo "INSTAGRAM_ACCESS_TOKEN não configurado nos Secrets do repositório. Pulando sincronização."
+            exit 0
+          fi
+          node scripts/sync-instagram.mjs
+
+      - name: Commit and push updated feed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet public/data/instagram-feed.json; then
+            git add public/data/instagram-feed.json
+            git commit -m "chore(feed): sync latest @ivodomkt Instagram posts"
+            git push
+          else
+            echo "Nenhuma postagem nova encontrada."
+          fi

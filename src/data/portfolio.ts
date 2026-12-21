@@ -35,7 +35,10 @@ export interface PortfolioItem {
   category: PortfolioCategory;
   badge: string;
   aspectRatio: '9/16' | '4/5' | '16/9';
+  publishedAt: string;
   coverUrl: string;
+  /** URL direta MP4/WebM para reprodução inline nos cards e no Lightbox (preenchida pela automação do Instagram ou arquivo local). */
+  videoUrl?: string;
   instagramUrl: string;
   media: MediaAsset[];
 }
@@ -96,97 +99,13 @@ export const ABOUT_IVO: AboutProfile = {
 
 export const PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
-    id: 'dasi-campanha',
-    title: 'Campanha DASI: O Amanhã se Costura Hoje',
-    subtitle: 'Direção, captação e edição',
-    category: 'edicao',
-    badge: 'Campanha · Edição',
-    aspectRatio: '9/16',
-    coverUrl: '/media/work/dasi.jpg',
-    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DOv-B6-kRNM/',
-    media: [
-      {
-        type: 'instagram',
-        src: 'https://www.instagram.com/reel/DOv-B6-kRNM/embed/',
-        alt: 'Campanha DASI: O Amanhã se Costura Hoje',
-      },
-    ],
-  },
-  {
-    id: 'garagem-ssa',
-    title: 'Garagem SSA: Volkswagen Jetta GLI',
-    subtitle: 'Showcase automotivo · Bela Vista Shopping',
-    category: 'foto',
-    badge: 'Automotivo · Comercial',
-    aspectRatio: '9/16',
-    coverUrl: '/media/work/garagem.jpg',
-    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DPZMll0kTPJ/',
-    media: [
-      {
-        type: 'instagram',
-        src: 'https://www.instagram.com/reel/DPZMll0kTPJ/embed/',
-        alt: 'Garagem SSA Volkswagen Jetta GLI',
-      },
-    ],
-  },
-  {
-    id: 'aftermovie-festa',
-    title: 'Aftermovie: Festa e Cobertura',
-    subtitle: 'Captação dinâmica · @dude.andrade_',
-    category: 'eventos',
-    badge: 'Festa · Aftermovie',
-    aspectRatio: '9/16',
-    coverUrl: '/media/work/aftermovie.jpg',
-    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DZfy60XhOpp/',
-    media: [
-      {
-        type: 'instagram',
-        src: 'https://www.instagram.com/reel/DZfy60XhOpp/embed/',
-        alt: 'Aftermovie cobertura de festa',
-      },
-    ],
-  },
-  {
-    id: 'tafc-drone',
-    title: 'TAFC 40 Finals: Cobertura Aérea',
-    subtitle: 'Complexo Arena Villas · Drone e highlights',
-    category: 'eventos',
-    badge: 'Evento · Drone',
-    aspectRatio: '9/16',
-    coverUrl: '/media/work/tafc-drone.jpg',
-    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DOtDpQ1kRiL/',
-    media: [
-      {
-        type: 'instagram',
-        src: 'https://www.instagram.com/reel/DOtDpQ1kRiL/embed/',
-        alt: 'Cobertura aérea com drone TAFC 40 Finals',
-      },
-    ],
-  },
-  {
-    id: 'salvador-historia',
-    title: 'Salvador é História: Pelourinho e Olodum',
-    subtitle: 'Edição cultural e estética retrô',
-    category: 'edicao',
-    badge: 'Reel · Edição',
-    aspectRatio: '9/16',
-    coverUrl: '/media/work/olodum.jpg',
-    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DEaA8Apxvql/',
-    media: [
-      {
-        type: 'instagram',
-        src: 'https://www.instagram.com/reel/DEaA8Apxvql/embed/',
-        alt: 'Salvador é história: Pelourinho e Olodum',
-      },
-    ],
-  },
-  {
     id: 'ct-oto-segundo',
     title: 'C.T. Oto Segundo: Cerimônia',
     subtitle: 'Cobertura de evento · Lauro de Freitas',
     category: 'foto',
     badge: 'Evento · Cobertura',
     aspectRatio: '9/16',
+    publishedAt: '2026-12-11T18:00:00Z',
     coverUrl: '/media/work/oto-segundo.jpg',
     instagramUrl: 'https://www.instagram.com/ctotosegundo/reel/DSK-0rkkRgK/',
     media: [
@@ -198,12 +117,85 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
     ],
   },
   {
+    id: 'aftermovie-festa',
+    title: 'Aftermovie: Festa e Cobertura',
+    subtitle: 'Captação dinâmica · @dude.andrade_',
+    category: 'eventos',
+    badge: 'Festa · Aftermovie',
+    aspectRatio: '9/16',
+    publishedAt: '2026-06-12T18:00:00Z',
+    coverUrl: '/media/work/aftermovie.jpg',
+    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DZfy60XhOpp/',
+    media: [
+      {
+        type: 'instagram',
+        src: 'https://www.instagram.com/reel/DZfy60XhOpp/embed/',
+        alt: 'Aftermovie cobertura de festa',
+      },
+    ],
+  },
+  {
+    id: 'garagem-ssa',
+    title: 'Garagem SSA: Volkswagen Jetta GLI',
+    subtitle: 'Showcase automotivo · Bela Vista Shopping',
+    category: 'foto',
+    badge: 'Automotivo · Comercial',
+    aspectRatio: '9/16',
+    publishedAt: '2025-10-04T18:00:00Z',
+    coverUrl: '/media/work/garagem.jpg',
+    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DPZMll0kTPJ/',
+    media: [
+      {
+        type: 'instagram',
+        src: 'https://www.instagram.com/reel/DPZMll0kTPJ/embed/',
+        alt: 'Garagem SSA Volkswagen Jetta GLI',
+      },
+    ],
+  },
+  {
+    id: 'dasi-campanha',
+    title: 'Campanha DASI: O Amanhã se Costura Hoje',
+    subtitle: 'Direção, captação e edição',
+    category: 'edicao',
+    badge: 'Campanha · Edição',
+    aspectRatio: '9/16',
+    publishedAt: '2025-09-18T18:00:00Z',
+    coverUrl: '/media/work/dasi.jpg',
+    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DOv-B6-kRNM/',
+    media: [
+      {
+        type: 'instagram',
+        src: 'https://www.instagram.com/reel/DOv-B6-kRNM/embed/',
+        alt: 'Campanha DASI: O Amanhã se Costura Hoje',
+      },
+    ],
+  },
+  {
+    id: 'tafc-drone',
+    title: 'TAFC 40 Finals: Cobertura Aérea',
+    subtitle: 'Complexo Arena Villas · Drone e highlights',
+    category: 'eventos',
+    badge: 'Evento · Drone',
+    aspectRatio: '9/16',
+    publishedAt: '2025-09-17T18:00:00Z',
+    coverUrl: '/media/work/tafc-drone.jpg',
+    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DOtDpQ1kRiL/',
+    media: [
+      {
+        type: 'instagram',
+        src: 'https://www.instagram.com/reel/DOtDpQ1kRiL/embed/',
+        alt: 'Cobertura aérea com drone TAFC 40 Finals',
+      },
+    ],
+  },
+  {
     id: 'tafc-acao',
     title: 'TAFC 40 Finals: Quadra e Ação',
     subtitle: 'Cortes rápidos e ritmo esportivo',
     category: 'edicao',
     badge: 'Esporte · Edição',
     aspectRatio: '9/16',
+    publishedAt: '2025-03-12T18:00:00Z',
     coverUrl: '/media/work/futevolei.jpg',
     instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DHHPkPASJW9/',
     media: [
@@ -215,12 +207,31 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
     ],
   },
   {
+    id: 'salvador-historia',
+    title: 'Salvador é História: Pelourinho e Olodum',
+    subtitle: 'Edição cultural e estética retrô',
+    category: 'edicao',
+    badge: 'Reel · Edição',
+    aspectRatio: '9/16',
+    publishedAt: '2025-01-04T18:00:00Z',
+    coverUrl: '/media/work/olodum.jpg',
+    instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DEaA8Apxvql/',
+    media: [
+      {
+        type: 'instagram',
+        src: 'https://www.instagram.com/reel/DEaA8Apxvql/embed/',
+        alt: 'Salvador é história: Pelourinho e Olodum',
+      },
+    ],
+  },
+  {
     id: 'ec-bahia',
     title: 'Esporte Clube Bahia: 94 Anos',
     subtitle: 'Arquibancada e narrativa documental',
     category: 'eventos',
     badge: 'Cultura · Vídeo',
     aspectRatio: '9/16',
+    publishedAt: '2025-01-01T18:00:00Z',
     coverUrl: '/media/work/bahia.jpg',
     instagramUrl: 'https://www.instagram.com/ivodomkt/reel/DESqueSxfrj/',
     media: [
@@ -232,6 +243,12 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
     ],
   },
 ];
+
+export function sortPortfolioByDateDesc(items: PortfolioItem[]): PortfolioItem[] {
+  return [...items].sort(
+    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+  );
+}
 
 export function buildWhatsAppUrl(phone: string, serviceLabel?: string): string {
   const cleanPhone = phone.replace(/\D/g, '');

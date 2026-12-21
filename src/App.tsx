@@ -10,37 +10,97 @@ import { ReelStripSection } from './components/ReelStripSection';
 import { PortfolioSection } from './components/PortfolioSection';
 import { LightboxModal } from './components/LightboxModal';
 import { FooterCta } from './components/FooterCta';
-import { PORTFOLIO_ITEMS } from './data/portfolio';
+import { PORTFOLIO_ITEMS, sortPortfolioByDateDesc } from './data/portfolio';
 import type { PortfolioItem } from './data/portfolio';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
+  const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>(() =>
+    sortPortfolioByDateDesc(PORTFOLIO_ITEMS)
+  );
   const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
   const [introReplayKey, setIntroReplayKey] = useState(0);
   const lenisRef = useRef<Lenis | null>(null);
 
+  // Carrega feed automatizado do Instagram (/data/instagram-feed.json) em ordem mais recente -> mais antiga
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let active = true;
+    fetch('/data/instagram-feed.json')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: PortfolioItem[] | null) => {
+        if (!active || !Array.isArray(data) || data.length === 0) return;
+        setPortfolioItems(sortPortfolioByDateDesc(data));
+      })
+      .catch(() => {
+        // Mantém fallback estático silenciosamente caso o JSON não esteja disponível
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
-    const lenis = new Lenis({
-      duration: 1.1,
-      smoothWheel: true,
-    });
-    lenisRef.current = lenis;
+  // Single-clock Lenis smooth scroll + interceptação suave de âncoras internas (sem teleporte)
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lenis: Lenis | null = null;
+    let onTick: ((time: number) => void) | null = null;
 
-    lenis.on('scroll', ScrollTrigger.update);
+    if (!prefersReduced) {
+      lenis = new Lenis({
+        duration: 1.15,
+        smoothWheel: true,
+      });
+      lenisRef.current = lenis;
+      lenis.on('scroll', ScrollTrigger.update);
 
-    const onTick = (time: number) => {
-      lenis.raf(time * 1000);
+      onTick = (time: number) => {
+        lenis?.raf(time * 1000);
+      };
+      gsap.ticker.add(onTick);
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    const handleAnchorClick = (e: MouseEvent) => {
+      const anchor = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!anchor) return;
+      const hash = anchor.getAttribute('href');
+      if (!hash) return;
+
+      if (hash === '#') {
+        e.preventDefault();
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(0, {
+            duration: 1.15,
+            easing: (t) => 1 - Math.pow(1 - t, 4),
+          });
+        } else {
+          window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+        }
+        return;
+      }
+
+      const targetEl = document.querySelector<HTMLElement>(hash);
+      if (!targetEl) return;
+
+      e.preventDefault();
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(targetEl, {
+          duration: 1.2,
+          easing: (t) => 1 - Math.pow(1 - t, 4),
+        });
+      } else {
+        targetEl.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+      }
+      window.history.pushState(null, '', hash);
     };
 
-    gsap.ticker.add(onTick);
-    gsap.ticker.lagSmoothing(0);
+    document.addEventListener('click', handleAnchorClick);
 
     return () => {
-      gsap.ticker.remove(onTick);
-      lenis.destroy();
+      document.removeEventListener('click', handleAnchorClick);
+      if (onTick) gsap.ticker.remove(onTick);
+      lenis?.destroy();
       lenisRef.current = null;
     };
   }, []);
@@ -53,10 +113,13 @@ export function App() {
     }
   }, []);
 
-  const handleSelectProjectId = useCallback((projectId: string) => {
-    const found = PORTFOLIO_ITEMS.find((p) => p.id === projectId);
-    if (found) setSelectedItem(found);
-  }, []);
+  const handleSelectProjectId = useCallback(
+    (projectId: string) => {
+      const found = portfolioItems.find((p) => p.id === projectId);
+      if (found) setSelectedItem(found);
+    },
+    [portfolioItems]
+  );
 
   return (
     <>
@@ -71,13 +134,13 @@ export function App() {
         />
         <ScrollStorySection onScrollTo={scrollToPosition} />
         <AboutSection />
-        <ReelStripSection onSelectItem={setSelectedItem} />
-        <PortfolioSection onSelectItem={setSelectedItem} />
+        <ReelStripSection items={portfolioItems} onSelectItem={setSelectedItem} />
+        <PortfolioSection items={portfolioItems} onSelectItem={setSelectedItem} />
       </main>
       <FooterCta />
       <LightboxModal
         item={selectedItem}
-        items={PORTFOLIO_ITEMS}
+        items={portfolioItems}
         onSelectItem={setSelectedItem}
         onClose={() => setSelectedItem(null)}
       />

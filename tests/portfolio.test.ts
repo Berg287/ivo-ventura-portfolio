@@ -6,6 +6,7 @@ import {
   clampGalleryIndex,
   filterPortfolio,
   shouldHandleLightboxKey,
+  sortPortfolioByDateDesc,
 } from '../src/data/portfolio';
 
 describe('portfolio data & helpers', () => {
@@ -43,5 +44,16 @@ describe('portfolio data & helpers', () => {
     expect(shouldHandleLightboxKey('ArrowRight', 'VIDEO', false, false)).toBe('ignore');
     expect(shouldHandleLightboxKey('ArrowLeft', 'BUTTON', false, false)).toBe('prev');
     expect(shouldHandleLightboxKey('ArrowRight', 'BUTTON', false, false)).toBe('next');
+  });
+
+  it('sorts portfolio items strictly from newest to oldest by publishedAt', () => {
+    const reversed = [...PORTFOLIO_ITEMS].reverse();
+    const sorted = sortPortfolioByDateDesc(reversed);
+    for (let i = 1; i < sorted.length; i++) {
+      expect(new Date(sorted[i - 1].publishedAt).getTime()).toBeGreaterThanOrEqual(
+        new Date(sorted[i].publishedAt).getTime()
+      );
+    }
+    expect(sorted[0].id).toBe('ct-oto-segundo');
   });
 });

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { PORTFOLIO_ITEMS, filterPortfolio } from '../data/portfolio';
+import { filterPortfolio } from '../data/portfolio';
 import type { PortfolioCategory, PortfolioItem } from '../data/portfolio';
 
 interface PortfolioSectionProps {
+  items: PortfolioItem[];
   onSelectItem: (item: PortfolioItem) => void;
 }
 
@@ -13,13 +14,59 @@ const TABS: Array<{ id: PortfolioCategory | 'all'; label: string }> = [
   { id: 'foto', label: 'Fotografia' },
 ];
 
-const FEATURED_IDS = new Set(['dasi-campanha', 'garagem-ssa']);
+/**
+ * Reproduz o vídeo inline em loop silencioso quando visível na tela,
+ * pausando automaticamente fora da viewport para manter 60fps no celular.
+ */
+function InlineVideoCardMedia({ item }: { item: PortfolioItem }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !item.videoUrl) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [item.videoUrl]);
+
+  if (item.videoUrl) {
+    return (
+      <video
+        ref={videoRef}
+        src={item.videoUrl}
+        poster={item.coverUrl}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        className="rw-card-video"
+      />
+    );
+  }
+
+  return <img src={item.coverUrl} alt={item.title} loading="lazy" />;
+}
 
 /**
  * Arquivo completo do @ivodomkt em grid editorial assimétrico (Runway)
- * com abas deslizantes usando clip-path (Emil Kowalski).
+ * com reprodução inline de vídeos e abas deslizantes usando clip-path (Emil Kowalski).
  */
-export function PortfolioSection({ onSelectItem }: PortfolioSectionProps) {
+export function PortfolioSection({ items, onSelectItem }: PortfolioSectionProps) {
   const [activeCategory, setActiveCategory] = useState<PortfolioCategory | 'all'>('all');
   const containerRef = useRef<HTMLDivElement>(null);
   const btnRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -48,7 +95,7 @@ export function PortfolioSection({ onSelectItem }: PortfolioSectionProps) {
     return () => window.removeEventListener('resize', updateClip);
   }, [activeCategory]);
 
-  const visibleItems = filterPortfolio(PORTFOLIO_ITEMS, activeCategory);
+  const visibleItems = filterPortfolio(items, activeCategory);
 
   return (
     <section id="portfolio" className="rw-portfolio">
@@ -90,8 +137,8 @@ export function PortfolioSection({ onSelectItem }: PortfolioSectionProps) {
         </div>
 
         <div className="rw-grid">
-          {visibleItems.map((item) => {
-            const isFeatured = activeCategory === 'all' && FEATURED_IDS.has(item.id);
+          {visibleItems.map((item, idx) => {
+            const isFeatured = activeCategory === 'all' && idx < 2;
             return (
               <button
                 key={item.id}
@@ -101,7 +148,7 @@ export function PortfolioSection({ onSelectItem }: PortfolioSectionProps) {
                 aria-label={`Assistir ${item.title}`}
               >
                 <div className="rw-card-media">
-                  <img src={item.coverUrl} alt={item.title} loading="lazy" />
+                  <InlineVideoCardMedia item={item} />
                   <span className="rw-card-play" aria-hidden="true">
                     ▶
                   </span>
